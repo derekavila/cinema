@@ -1,7 +1,7 @@
 // CINEMA — vistas (estrenos, cartelera completa, sala), entrada y efectos.
-import { FUNCIONES, TEXTOS, ARTISTA, estado } from './datos.js?v=8';
-import { sonido } from './sonido.js?v=8';
-import { montarEntrada } from './boleto.js?v=8';
+import { FUNCIONES, TEXTOS, ARTISTA, estado } from './datos.js?v=10';
+import { sonido } from './sonido.js?v=10';
+import { montarEntrada } from './boleto.js?v=10';
 
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista'), pie = $('#pie'), barra = $('.barra');
@@ -14,7 +14,9 @@ let lang = boleto?.lang || ((navigator.language || 'es').startsWith('es') ? 'es'
 const T = () => TEXTOS[lang];
 
 // ---------- Utilidades ----------
-const img = f => `img/ilustracion-${String(f.n).padStart(2, '0')}-${f.slug}.webp`;
+// Versión de las imágenes de las funciones: subirla al cambiar una ilustración.
+const VI = '?i=2';
+const img = f => `img/ilustracion-${String(f.n).padStart(2, '0')}-${f.slug}.webp${VI}`;
 const fechaCorta = iso => { const [a, m, d] = iso.split('-'); return `${d} · ${m} · ${a}`; };
 const fechaLarga = iso => { const [a, m, d] = iso.split('-').map(Number); return T().fechaLarga(d, T().meses[m - 1], a); };
 const minSeg = s => T().minSeg(Math.floor(s / 60), s % 60);
@@ -151,7 +153,7 @@ function vistaSala(slug) {
   vista.innerHTML = `<section class="sala-v">
     <div class="sueno"><img src="${img(f)}" alt=""></div>
     <div class="escenario" data-aparece>
-      <div class="pantalla"><img class="arte-p" src="img/sala-${String(f.n).padStart(2, '0')}-${f.slug}.jpg" alt="" onerror="this.onerror=null;this.src='${img(f)}';this.classList.add('completa')"><div class="vineta-p"></div>
+      <div class="pantalla"><img class="arte-p" src="img/sala-${String(f.n).padStart(2, '0')}-${f.slug}.jpg${VI}" alt="" onerror="this.onerror=null;this.src='${img(f)}';this.classList.add('completa')"><div class="vineta-p"></div>
         <h2 class="titulo-p">${esc(f.titulo)}</h2>${f.tagline ? `<p class="tagline-p">${esc(f.tagline[lang])}</p>` : ''}
         <canvas class="cola" aria-hidden="true"></canvas></div>
     </div>
