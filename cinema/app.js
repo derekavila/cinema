@@ -1,7 +1,7 @@
 // CINEMA — vistas (estrenos, cartelera completa, sala), entrada y efectos.
-import { FUNCIONES, TEXTOS, ARTISTA, estado } from './datos.js?v=11';
-import { sonido } from './sonido.js?v=11';
-import { montarEntrada } from './boleto.js?v=11';
+import { FUNCIONES, TEXTOS, ARTISTA, estado } from './datos.js?v=16';
+import { sonido } from './sonido.js?v=16';
+import { montarEntrada } from './boleto.js?v=16';
 
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista'), pie = $('#pie'), barra = $('.barra');
@@ -38,20 +38,28 @@ const MARCO = `<svg class="marco" viewBox="0 0 300 450" preserveAspectRatio="non
 
 function cartel(f) {
   const v = visible(f), t = T();
-  const clase = v === 'proxima' ? 'proxima' : v === 'sombra' ? 'en-sombra' : '';
+  // Escalones de luz: lejana (rendija) → se asoma → próximamente (sin fecha) → con fecha → estrenada.
+  const programada = v === 'proxima' && !!f.fecha, lejana = v === 'sombra' && !f.asoma;
+  const clase = programada ? 'proxima programada' : v === 'proxima' ? 'proxima' : lejana ? 'en-sombra lejana' : v === 'sombra' ? 'en-sombra asoma' : '';
   let datos;
-  if (v === 'estreno') {
+  if (v === 'estreno' && f.avance) {
+    // Estrenada con sala: llamada a escuchar; antes de su fecha, al avance.
+    datos = `<div class="llamada"><span><i aria-hidden="true"></i>${estado(f) === 'estreno' ? t.ctaEscuchala : t.ctaAvance}</span></div>`;
+  } else if (v === 'estreno') {
     datos = `<div class="datos"><div><b>${t.funcion}</b><span>${f.fecha ? fechaCorta(f.fecha) : '—'}</span></div>
       <div><b>${t.duracion}</b><span>${f.duracion ? minSeg(f.duracion).toUpperCase() : '—'}</span></div></div>`;
   } else if (v === 'proxima') {
-    datos = `<div class="datos una"><div><b>${t.proximaFuncion}</b>${f.fecha ? `<span>${fechaCorta(f.fecha)}</span>` : ''}</div></div>`;
-  } else datos = `<div class="datos una"><div><b>${t.porAnunciar}</b></div></div>`;
+    datos = programada
+      ? `<div class="datos una"><div><b>${t.estreno}</b><span class="fecha">${fechaCorta(f.fecha)}</span></div></div>`
+      : `<div class="datos una"><div><span class="aviso">${t.proximamente.toUpperCase()}</span></div></div>`;
+  } else if (lejana) datos = '<div class="rendija" aria-hidden="true"></div>';
+  else datos = `<div class="datos una"><div><b>${t.porAnunciar}</b></div></div>`;
   const dentro = `<div class="arte"><img src="${img(f)}" alt="" loading="lazy" decoding="async"></div>
     ${v !== 'estreno' ? '<div class="sombra"></div>' : ''}${MARCO}
     <span class="sala">${f.sala}</span>
-    ${v === 'estreno' ? `<h3 class="titulo${f.titulo.length > 14 ? ' largo' : ''}">${esc(f.titulo)}</h3>` : ''}
+    ${v !== 'sombra' ? `<h3 class="titulo${f.titulo.length > 14 ? ' largo' : ''}">${esc(f.titulo)}</h3>` : ''}
     ${v === 'estreno' && f.tagline ? `<p class="tagline">${esc(f.tagline[lang])}</p>` : ''}${datos}`;
-  const etiqueta = `${t.sala} ${f.sala}${v === 'estreno' ? ' · ' + f.titulo : ''}`;
+  const etiqueta = `${t.sala} ${f.sala}${v !== 'sombra' ? ' · ' + f.titulo : ''}`;
   return f.avance
     ? `<a class="cartel ${clase}" href="#/sala/${f.slug}" aria-label="${esc(etiqueta)}">${dentro}</a>`
     : `<div class="cartel ${clase}" role="img" aria-label="${esc(etiqueta)}">${dentro}</div>`;

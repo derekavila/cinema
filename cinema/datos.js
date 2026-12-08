@@ -1,6 +1,7 @@
 // Datos de las doce funciones de CINEMA y textos del sitio en los dos idiomas.
 // Una función sin fecha queda «en sombra»; con fecha futura es «próxima»; con fecha pasada, «estreno».
 // `proxima: true` la muestra en Estrenos aunque todavía no tenga fecha.
+// Sin anunciar: `asoma: true` deja intuir la figura; sin él, la función queda lejana (una rendija de luz).
 
 export const ARTISTA = {
   spotify: 'https://open.spotify.com/artist/6UEfrWkCjg0P7Z7lK6RUz5',
@@ -13,8 +14,8 @@ export const ARTISTA = {
 
 export const FUNCIONES = [
   { n: 1, sala: 'I', slug: 'the-hall', titulo: 'The Hall', proxima: true },
-  { n: 2, sala: 'II', slug: 'pearls', titulo: 'Pearls' },
-  { n: 3, sala: 'III', slug: 'the-stone', titulo: 'The Stone' },
+  { n: 2, sala: 'II', slug: 'pearls', titulo: 'Pearls', asoma: true },
+  { n: 3, sala: 'III', slug: 'the-stone', titulo: 'The Stone', asoma: true },
   {
     n: 4, sala: 'IV', slug: 'sherpa', titulo: 'Sherpa',
     fecha: '2026-12-14', duracion: 375,
@@ -25,7 +26,7 @@ export const FUNCIONES = [
     enlaces: {},
   },
   { n: 5, sala: 'V', slug: 'the-maker', titulo: 'The Maker', proxima: true },
-  { n: 6, sala: 'VI', slug: 'late-harvest', titulo: 'Late Harvest' },
+  { n: 6, sala: 'VI', slug: 'late-harvest', titulo: 'Late Harvest', asoma: true },
   { n: 7, sala: 'VII', slug: 'barricades', titulo: 'Barricades' },
   { n: 8, sala: 'VIII', slug: 'journey-through-the-seas', titulo: 'Journey Through The Seas' },
   { n: 9, sala: 'IX', slug: 'wasteland', titulo: 'Wasteland' },
@@ -40,7 +41,7 @@ export const TEXTOS = {
     toca: 'O toca el boleto', empieza: 'Que empiece la función', admision: 'ADMISIÓN', entrada: 'Entrada general',
     idiomaSello: 'ESPAÑOL', lema: 'Doce funciones · Diez años', estrenos: 'ESTRENOS', verCartelera: 'Ver cartelera completa',
     cartelera: 'Cartelera completa', doceFunciones: 'DOCE FUNCIONES', desliza: 'Desliza para recorrer la cartelera',
-    funcion: 'FUNCIÓN', duracion: 'DURACIÓN', proximaFuncion: 'PRÓXIMA FUNCIÓN', porAnunciar: 'FUNCIÓN POR ANUNCIAR',
+    funcion: 'FUNCIÓN', duracion: 'DURACIÓN', proximaFuncion: 'PRÓXIMA FUNCIÓN', estreno: 'ESTRENO', ctaAvance: 'ESCUCHA EL AVANCE', ctaEscuchala: 'ESCÚCHALA', porAnunciar: 'FUNCIÓN POR ANUNCIAR',
     proximamente: 'Próximamente', volverCartelera: '← Cartelera', volverEstrenos: '← Estrenos', sala: 'SALA',
     avance: 'Avance', escuchala: 'Escúchala completa en', preguardala: 'Guárdala para el día del estreno',
     preguardar: 'Pre-guardar', creditos: 'CRÉDITOS', creditosTxt: ['Música, arreglos y producción', 'Derek Avila Patterson', 'One Minute Records'],
@@ -54,7 +55,7 @@ export const TEXTOS = {
     toca: 'Or tap the ticket', empieza: 'Let the show begin', admision: 'ADMIT ONE', entrada: 'General admission',
     idiomaSello: 'ENGLISH', lema: 'Twelve screenings · Ten years', estrenos: 'PREMIERES', verCartelera: 'See all screenings',
     cartelera: 'All screenings', doceFunciones: 'TWELVE SCREENINGS', desliza: 'Swipe through the screenings',
-    funcion: 'SCREENING', duracion: 'RUNTIME', proximaFuncion: 'NEXT SCREENING', porAnunciar: 'SCREENING TO BE ANNOUNCED',
+    funcion: 'SCREENING', duracion: 'RUNTIME', proximaFuncion: 'NEXT SCREENING', estreno: 'PREMIERES', ctaAvance: 'HEAR THE PREVIEW', ctaEscuchala: 'LISTEN', porAnunciar: 'SCREENING TO BE ANNOUNCED',
     proximamente: 'Coming soon', volverCartelera: '← Screenings', volverEstrenos: '← Premieres', sala: 'THEATER',
     avance: 'Preview', escuchala: 'Listen to the full piece on', preguardala: 'Save it for premiere day',
     preguardar: 'Pre-save', creditos: 'CREDITS', creditosTxt: ['Music, arrangements and production', 'Derek Avila Patterson', 'One Minute Records'],

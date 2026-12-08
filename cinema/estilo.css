@@ -75,11 +75,40 @@ img { display: block; max-width: none; }
 .cartel .arte { position: absolute; left: 0; top: 0; width: 100cqw; height: 100cqw; }
 .cartel .arte img { position: absolute; width: 135.2cqw; left: -17.4cqw; top: -14.4cqw; }
 .cartel .sombra { position: absolute; inset: 0; background: rgba(18, 15, 12, .6); }
-.cartel.en-sombra .sombra { background: rgba(18, 15, 12, .86); }
 .cartel .marco { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cartel.proxima .marco { opacity: .6; } .cartel.en-sombra .marco { opacity: .3; }
 .cartel .sala { position: absolute; top: 10cqw; left: 0; right: 0; text-align: center; font: 300 6.67cqw var(--serif); color: var(--oro); }
-.cartel.en-sombra .sala { opacity: .4; }
+/* Escalones de luz: en sombra → próximamente → con fecha → estrenada. Suben juntos la luz, el color, el marco y el halo. */
+.cartel.asoma .sombra { background: rgba(18, 15, 12, .86); }
+.cartel.lejana .sombra { background: rgba(14, 12, 10, .97); }
+.cartel.proxima .sombra { background: rgba(18, 15, 12, .72); }
+.cartel.programada .sombra { background: rgba(18, 15, 12, .48); }
+.cartel.en-sombra .arte img { filter: grayscale(1); }
+.cartel.proxima .arte img { filter: grayscale(.85); }
+.cartel.programada .arte img { filter: grayscale(.45); }
+.cartel.asoma .marco { opacity: .22; } .cartel.lejana .marco { opacity: .1; } .cartel.proxima .marco { opacity: .4; } .cartel.programada .marco { opacity: .65; }
+.cartel.asoma .sala { opacity: .4; } .cartel.lejana .sala { opacity: .28; } .cartel.proxima .sala { opacity: .6; } .cartel.programada .sala { opacity: .85; }
+.cartel.proxima .titulo { opacity: .5; } .cartel.programada .titulo { opacity: .8; }
+/* Halo propio: la estrenada brilla; la de fecha, apenas. */
+.cartel:not(.proxima):not(.en-sombra) { box-shadow: 0 0 9cqw rgba(232, 210, 154, .16), 0 0 1.5cqw rgba(232, 210, 154, .12); }
+.cartel.programada { box-shadow: 0 0 7cqw rgba(232, 210, 154, .06); }
+.cartel.en-sombra .datos b { opacity: .4; }
+.cartel-luz:has(.en-sombra)::before { opacity: 0; }
+.cartel-luz:has(.proxima)::before { opacity: .15; }
+.cartel-luz:has(.programada)::before { opacity: .55; }
+/* Lejana: negro con una rendija de luz vertical, como una puerta de sala entreabierta. */
+.cartel .rendija { position: absolute; top: 0; bottom: 0; left: 44cqw; width: 12cqw; pointer-events: none; filter: blur(3.3cqw);
+  background: linear-gradient(to right, rgba(255, 237, 217, 0), rgba(255, 237, 217, .16), rgba(255, 237, 217, 0));
+  -webkit-mask: linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent); mask: linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
+  animation: rendija 7s ease-in-out infinite; }
+@keyframes rendija { 0%, 100% { opacity: .85 } 45% { opacity: 1 } 55% { opacity: .6 } 62% { opacity: .95 } }
+/* Estrenada: llamada a escuchar en lugar de fecha y duración. */
+.cartel .llamada { position: absolute; top: 113cqw; left: 0; right: 0; display: flex; justify-content: center; }
+.cartel .llamada span { display: inline-flex; align-items: center; gap: 3cqw; padding: 3cqw 5.3cqw; border: 1px solid rgba(232, 210, 154, .7); border-radius: 1px;
+  font: 500 3cqw var(--jost); letter-spacing: .22em; color: var(--oro-luz); transition: background .4s var(--suave), border-color .4s var(--suave); }
+.cartel .llamada i { width: 0; height: 0; border-left: 2.6cqw solid currentColor; border-top: 1.5cqw solid transparent; border-bottom: 1.5cqw solid transparent; }
+a.cartel:hover .llamada span { background: rgba(232, 210, 154, .1); border-color: var(--oro-luz); }
+.cartel .datos .aviso { margin-top: 0; letter-spacing: .2em; opacity: .6; }
+.cartel .datos .fecha { color: var(--oro-luz); }
 .cartel .titulo { position: absolute; top: 64cqw; left: 6cqw; right: 6cqw; margin: 0; text-align: center; font: 500 8cqw var(--jost);
   letter-spacing: .24em; text-indent: .24em; color: #F4F1EC; line-height: 1.2; text-transform: uppercase; }
 .cartel .titulo.largo { font-size: 6cqw; letter-spacing: .18em; text-indent: .18em; top: 60cqw; }
@@ -89,7 +118,6 @@ img { display: block; max-width: none; }
 .cartel .datos > div + div { border-left: 1px solid rgba(184, 154, 106, .45); }
 .cartel .datos b { display: block; font: 500 2.67cqw var(--jost); letter-spacing: .14em; color: var(--tinta-clara); opacity: .6; }
 .cartel .datos span { display: block; margin-top: 1.6cqw; font: 400 3.33cqw var(--jost); letter-spacing: .08em; color: var(--tinta-clara); }
-.cartel.en-sombra .datos b { opacity: .4; }
 .cartel::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s var(--suave);
   background: radial-gradient(60% 40% at var(--mx, 50%) var(--my, 30%), rgba(253, 239, 226, .12), transparent 70%); mix-blend-mode: screen; }
 .cartel:hover::after { opacity: 1; }
@@ -250,4 +278,5 @@ a.cartel { cursor: pointer; }
   .marquesina.encender .haz, .marquesina.encender .logo, .aparece { animation: none; }
   .entrada .haz-e.encendido { animation: none; opacity: 1; }
   .cartel { transition: none; }
+  .cartel .rendija { animation: none; }
 }
