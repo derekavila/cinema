@@ -1,7 +1,7 @@
 // CINEMA — vistas (estrenos, cartelera completa, sala), entrada y efectos.
-import { FUNCIONES, TEXTOS, ARTISTA, estado } from './datos.js?v=16';
-import { sonido } from './sonido.js?v=16';
-import { montarEntrada } from './boleto.js?v=16';
+import { FUNCIONES, TEXTOS, ARTISTA, estado } from './datos.js?v=17';
+import { sonido } from './sonido.js?v=17';
+import { montarEntrada } from './boleto.js?v=17';
 
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista'), pie = $('#pie'), barra = $('.barra');
@@ -274,9 +274,10 @@ function pintarPie() {
   const t = T(), sherpa = FUNCIONES.find(f => f.preguardado && estado(f) !== 'estreno');
   pie.innerHTML = `<div class="textura"></div><div class="sepia"></div><div class="fundido"></div>
     <svg class="remate" viewBox="0 0 1440 48" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-      <path d="M0 40H600L616 28H664L680 16H760L776 28H824L840 40H1440" fill="none" stroke="#B89A6A" stroke-opacity=".75"/>
+      <path d="M0 40H600L616 28H664L680 16H705M735 16H760L776 28H824L840 40H1440" fill="none" stroke="#B89A6A" stroke-opacity=".75"/>
       <path d="M0 46H1440" stroke="#B89A6A" stroke-opacity=".35" stroke-width=".6"/>
-      <path d="M720 2L728 10L720 18L712 10Z" fill="#B89A6A"/></svg>
+      <path d="M720 8L728 16L720 24L712 16Z" fill="none" stroke="#E8D29A" stroke-opacity=".85"/>
+      <path d="M720 13.5L722.5 16L720 18.5L717.5 16Z" fill="#E8D29A" fill-opacity=".85"/></svg>
     <p class="logo-pie">CINEMA</p><p class="lema">${t.lema}</p>
     <div class="columnas">
       <div><span class="etiqueta">${t.escuchar}</span><a href="${ARTISTA.spotify}" target="_blank" rel="noopener">Spotify</a><a href="${ARTISTA.bandcamp}" target="_blank" rel="noopener">Bandcamp</a></div>

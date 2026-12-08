@@ -1,6 +1,6 @@
 // La entrada: taquilla, sello del idioma y rasgado del talón (afinado en sitio/pruebas/boleto).
-import { sonido } from './sonido.js?v=16';
-import { TEXTOS } from './datos.js?v=16';
+import { sonido } from './sonido.js?v=17';
+import { TEXTOS } from './datos.js?v=17';
 
 const W = 640, H = 260, PX = 468;
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
