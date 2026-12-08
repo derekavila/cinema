@@ -1,7 +1,7 @@
 // CINEMA — vistas (estrenos, cartelera completa, sala), entrada y efectos.
-import { FUNCIONES, TEXTOS, ARTISTA, estado } from './datos.js?v=10';
-import { sonido } from './sonido.js?v=10';
-import { montarEntrada } from './boleto.js?v=10';
+import { FUNCIONES, TEXTOS, ARTISTA, estado } from './datos.js?v=11';
+import { sonido } from './sonido.js?v=11';
+import { montarEntrada } from './boleto.js?v=11';
 
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista'), pie = $('#pie'), barra = $('.barra');
@@ -15,7 +15,7 @@ const T = () => TEXTOS[lang];
 
 // ---------- Utilidades ----------
 // Versión de las imágenes de las funciones: subirla al cambiar una ilustración.
-const VI = '?i=2';
+const VI = '?i=3';
 const img = f => `img/ilustracion-${String(f.n).padStart(2, '0')}-${f.slug}.webp${VI}`;
 const fechaCorta = iso => { const [a, m, d] = iso.split('-'); return `${d} · ${m} · ${a}`; };
 const fechaLarga = iso => { const [a, m, d] = iso.split('-').map(Number); return T().fechaLarga(d, T().meses[m - 1], a); };
