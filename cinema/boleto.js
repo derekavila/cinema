@@ -1,6 +1,6 @@
 // La entrada: taquilla, sello del idioma y rasgado del talón (afinado en sitio/pruebas/boleto).
-import { sonido } from './sonido.js';
-import { TEXTOS } from './datos.js';
+import { sonido } from './sonido.js?v=8';
+import { TEXTOS } from './datos.js?v=8';
 
 const W = 640, H = 260, PX = 468;
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -172,7 +172,7 @@ export function montarEntrada(raiz, { numero, alEntrar }) {
     const c = $('#cuerpo');
     c.style.transition = quieto() ? 'opacity 1.2s ease' : 'opacity 1.2s ease, transform 1.1s cubic-bezier(.22, .61, .36, 1)';
     c.style.transform = 'translateX(86px)'; c.style.opacity = .55;
-    $('.haz-e').classList.add('encendido'); sonido.proyector(0.45, 2.5);
+    $('.haz-e').classList.add('encendido'); sonido.proyector(0.2, 2.5);
     $('.pista-e').classList.add('esconder');
     const t1 = $('.t1'); t1.textContent = TEXTOS[lang].empieza; t1.classList.remove('aparece'); void t1.offsetWidth; t1.classList.add('aparece');
     $('.t2').textContent = '';

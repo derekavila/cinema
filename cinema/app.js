@@ -1,7 +1,7 @@
 // CINEMA — vistas (estrenos, cartelera completa, sala), entrada y efectos.
-import { FUNCIONES, TEXTOS, ARTISTA, estado } from './datos.js';
-import { sonido } from './sonido.js';
-import { montarEntrada } from './boleto.js';
+import { FUNCIONES, TEXTOS, ARTISTA, estado } from './datos.js?v=8';
+import { sonido } from './sonido.js?v=8';
+import { montarEntrada } from './boleto.js?v=8';
 
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista'), pie = $('#pie'), barra = $('.barra');
@@ -151,7 +151,7 @@ function vistaSala(slug) {
   vista.innerHTML = `<section class="sala-v">
     <div class="sueno"><img src="${img(f)}" alt=""></div>
     <div class="escenario" data-aparece>
-      <div class="pantalla"><img class="arte-p" src="${img(f)}" alt=""><div class="vineta-p"></div>
+      <div class="pantalla"><img class="arte-p" src="img/sala-${String(f.n).padStart(2, '0')}-${f.slug}.jpg" alt="" onerror="this.onerror=null;this.src='${img(f)}';this.classList.add('completa')"><div class="vineta-p"></div>
         <h2 class="titulo-p">${esc(f.titulo)}</h2>${f.tagline ? `<p class="tagline-p">${esc(f.tagline[lang])}</p>` : ''}
         <canvas class="cola" aria-hidden="true"></canvas></div>
     </div>
@@ -183,17 +183,20 @@ function marcoSala() {
     s.setAttribute('width', w + 2 * m); s.setAttribute('height', h + 2 * m); s.style.left = -m + 'px'; s.style.top = -m + 'px';
     s.setAttribute('viewBox', `0 0 ${w + 2 * m} ${h + 2 * m}`);
     const L = m - o, R = m + w + o, Tp = m - o, B = m + h + o, cx = m + w / 2;
+    // Rombo sobre la línea de arriba: contorno que la interrumpe y una piedra al centro.
+    const y0 = Tp - rise, d = chico ? 6 : 8, p = chico ? 2 : 2.5, g = d + (chico ? 5 : 7);
     s.innerHTML = `<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8D29A"/><stop offset="1" stop-color="#B89A6A" stop-opacity=".5"/></linearGradient></defs>
       <rect x="${m - a}" y="${m - a}" width="${w + 2 * a}" height="${h + 2 * a}" fill="none" stroke="url(#lg)" stroke-opacity=".5"/>
-      <path d="M${L} ${Tp}H${cx - hw - rise}L${cx - hw} ${Tp - rise}H${cx + hw}L${cx + hw + rise} ${Tp}H${R}V${B}H${L}Z" fill="none" stroke="url(#lg)" stroke-opacity=".85"/>
-      <path d="M${cx} ${Tp - rise - 14}L${cx + 6} ${Tp - rise - 8}L${cx} ${Tp - rise - 2}L${cx - 6} ${Tp - rise - 8}Z" fill="#E8D29A" fill-opacity=".85"/>`;
+      <path d="M${cx + g} ${y0}H${cx + hw}L${cx + hw + rise} ${Tp}H${R}V${B}H${L}V${Tp}H${cx - hw - rise}L${cx - hw} ${y0}H${cx - g}" fill="none" stroke="url(#lg)" stroke-opacity=".85"/>
+      <path d="M${cx} ${y0 - d}L${cx + d} ${y0}L${cx} ${y0 + d}L${cx - d} ${y0}Z" fill="#0A0908" stroke="#E8D29A" stroke-opacity=".85"/>
+      <path d="M${cx} ${y0 - p}L${cx + p} ${y0}L${cx} ${y0 + p}L${cx - p} ${y0}Z" fill="#E8D29A" fill-opacity=".85"/>`;
   };
   dibujar(); new ResizeObserver(dibujar).observe(pan);
 }
 
 // Reproductor del avance, con la cola de película (3, 2, 1) la primera vez.
 function reproductor(f) {
-  const t = T(), audio = new Audio(f.avance); audio.preload = 'metadata';
+  const t = T(), audio = new Audio(f.avance); audio.preload = 'metadata'; sonido.vincular(audio);
   const btn = $('.reproductor .boton'), barraP = $('.reproductor .pista'), relleno = barraP.firstElementChild, tiempo = $('.tiempo'), cola = $('canvas.cola');
   const icono = pausa => { btn.innerHTML = pausa ? '<svg viewBox="0 0 16 18"><path d="M2 1H6V17H2ZM10 1H14V17H10Z" fill="#F2EEE6"/></svg>' : '<svg viewBox="0 0 16 18"><path d="M1 1L15 9L1 17Z" fill="#F2EEE6"/></svg>';
     btn.setAttribute('aria-label', pausa ? t.pausar : t.reproducir); };
@@ -208,10 +211,10 @@ function reproductor(f) {
     if (!audio.paused && !contando) { audio.pause(); icono(false); return; }
     if (!sessionStorage.getItem('cinema.cola') && !quieto()) {
       // Safari solo deja sonar lo que arranca en el mismo toque: se destraba en silencio y se pausa.
-      audio.muted = true; audio.play().then(() => { audio.pause(); audio.currentTime = 0; audio.muted = false; }).catch(() => { audio.muted = false; });
+      audio.muted = true; audio.play().then(() => { audio.pause(); audio.currentTime = 0; audio.muted = !sonido.activo; }).catch(() => { audio.muted = !sonido.activo; });
       contando = true; await colaDePelicula(cola); contando = false; sessionStorage.setItem('cinema.cola', '1');
     }
-    sonido.pararProyector(1.2);
+    sonido.pararProyector(0.3);
     audio.play().then(() => icono(true)).catch(() => icono(false));
   });
   addEventListener('hashchange', () => audio.pause(), { once: true });
@@ -223,11 +226,11 @@ function colaDePelicula(canvas) {
     const c = canvas.getContext('2d'), r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     canvas.width = r.width * d; canvas.height = r.height * d; c.setTransform(d, 0, 0, d, 0, 0);
     const w = r.width, h = r.height, cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.36;
-    canvas.classList.add('activa'); sonido.proyector(0.55, 0.6);
+    canvas.classList.add('activa'); sonido.proyector(0.25, 0.6);
     const t0 = performance.now(), porNum = 900;
     const paso = now => {
       const t = now - t0, n = 3 - Math.floor(t / porNum), p = (t % porNum) / porNum;
-      if (n < 1) { canvas.classList.remove('activa'); setTimeout(fin, 250); return; }
+      if (n < 1) { canvas.classList.remove('activa'); sonido.pararProyector(0.25); setTimeout(fin, 250); return; }
       c.fillStyle = 'rgba(14, 12, 10, .92)'; c.fillRect(0, 0, w, h);
       c.fillStyle = 'rgba(216, 203, 180, .08)'; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, rad * 1.6, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); c.closePath(); c.fill();
       c.strokeStyle = 'rgba(216, 203, 180, .55)'; c.lineWidth = 1;
@@ -249,7 +252,14 @@ function barraPara({ volver, centro }) {
   barra.querySelectorAll('.idioma button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
   pintarSonido();
 }
-function pintarSonido() { const s = $('.sonido', barra); s.textContent = sonido.activo ? T().sonidoSi : T().sonidoNo; s.setAttribute('aria-pressed', sonido.activo); }
+// Ícono de volumen (Lucide, ISC): con ondas si suena, con cruz si está apagado.
+const BOCINA = '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>';
+const ICONO_SONIDO = { si: BOCINA + '<path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>', no: BOCINA + '<path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/>' };
+function pintarSonido() {
+  const s = $('.sonido', barra), si = sonido.activo;
+  s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONO_SONIDO[si ? 'si' : 'no']}</svg>`;
+  s.setAttribute('aria-label', T().sonidoSi); s.setAttribute('aria-pressed', si);
+}
 function pintarPie() {
   const t = T(), sherpa = FUNCIONES.find(f => f.preguardado && estado(f) !== 'estreno');
   pie.innerHTML = `<div class="textura"></div><div class="sepia"></div><div class="fundido"></div>
@@ -316,7 +326,7 @@ if (!boleto) {
     localStorage.setItem('cinema.boleto', JSON.stringify(boleto));
     pintar(); document.body.style.overflow = ''; e.classList.add('fuera');
     barra.style.transition = 'opacity 1.2s ease 1s'; barra.style.opacity = 1;
-    setTimeout(() => sonido.proyector(0.15, 4), 3000);
+    setTimeout(() => sonido.ambiente(0.06, 3, 2, 5), 1500);
     setTimeout(() => e.remove(), 1300);
   } });
 } else pintar();

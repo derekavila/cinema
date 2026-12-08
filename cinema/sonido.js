@@ -1,6 +1,6 @@
 // Sonido del sitio: se prepara en segundo plano tras el primer gesto; nada visual espera a que cargue.
 const ARCHIVOS = ['sello', 'rasgado', 'validador', 'proyector-bucle'];
-let ctx = null, master = null, proyector = null;
+let ctx = null, master = null, proyector = null, fundido = null, medio = null;
 const buf = {};
 let activo = localStorage.getItem('cinema.sonido') !== 'no';
 
@@ -20,7 +20,10 @@ export const sonido = {
   activar(si) {
     activo = si; localStorage.setItem('cinema.sonido', si ? 'si' : 'no');
     if (master) master.gain.setTargetAtTime(si ? 1 : 0, ctx.currentTime, 0.05);
+    if (medio) medio.muted = !si;
   },
+  // Liga un <audio> (el avance de la sala) al interruptor de sonido.
+  vincular(el) { medio = el; el.muted = !activo; },
   // Toca un fragmento de un sonido con entrada y salida cortas.
   tocar(nombre, { offset = 0, dur, gain = 1, rate = 1 } = {}) {
     if (!ctx || !buf[nombre]) return false;
@@ -40,6 +43,7 @@ export const sonido = {
   // Proyector de fondo en bucle; `nivel` cambia su volumen con transición.
   proyector(nivel = 0.4, segundos = 2.5) {
     if (!ctx) return;
+    clearTimeout(fundido); fundido = null;
     if (!proyector) {
       if (!buf['proyector-bucle']) { setTimeout(() => this.proyector(nivel, segundos), 120); return; }
       const src = ctx.createBufferSource(), g = ctx.createGain();
@@ -49,7 +53,13 @@ export const sonido = {
     const g = proyector.g.gain; g.cancelScheduledValues(ctx.currentTime);
     g.setValueAtTime(g.value, ctx.currentTime); g.linearRampToValueAtTime(nivel, ctx.currentTime + segundos);
   },
+  // Proyector de ambiente: entra, se sostiene y se va solo con un fundido largo.
+  ambiente(nivel = 0.15, entrada = 4, sostener = 6, salida = 6) {
+    this.proyector(nivel, entrada);
+    fundido = setTimeout(() => { fundido = null; this.pararProyector(salida); }, (entrada + sostener) * 1000);
+  },
   pararProyector(segundos = 0.8) {
+    clearTimeout(fundido); fundido = null;
     if (!proyector) return; const { src, g } = proyector; proyector = null;
     g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(g.gain.value, ctx.currentTime);
     g.gain.linearRampToValueAtTime(0, ctx.currentTime + segundos); src.stop(ctx.currentTime + segundos + 0.1);

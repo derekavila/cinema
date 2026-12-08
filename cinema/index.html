@@ -10,17 +10,19 @@
 <link rel="preload" href="fuentes/spectral-300-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link href="fuentes/fuentes.css" rel="stylesheet">
 <link rel="preload" as="image" href="img/haz.webp">
-<link rel="stylesheet" href="estilo.css?v=3">
-<script type="module" src="app.js?v=3"></script>
+<link rel="stylesheet" href="estilo.css?v=7">
+<script type="module" src="app.js?v=8"></script>
 </head>
 <body>
 <div class="grano" aria-hidden="true"></div>
 <nav class="barra">
-  <a class="volver" href="#/" style="visibility:hidden"></a>
+  <div class="izquierda">
+    <button class="sonido" type="button"></button>
+    <a class="volver" href="#/" style="visibility:hidden"></a>
+  </div>
   <span class="centro etiqueta"></span>
   <div class="controles">
     <div class="idioma"><button type="button" data-l="es" aria-label="Español">ES</button><button type="button" data-l="en" aria-label="English">EN</button></div>
-    <button class="sonido" type="button"></button>
   </div>
 </nav>
 <main id="vista"></main>
