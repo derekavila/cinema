@@ -37,6 +37,8 @@ export const FUNCIONES = [
     enlaces: {
       Spotify: 'https://open.spotify.com/album/7KgdHkaNiMErSyeFxEF76u',
       'Apple Music': 'https://music.apple.com/album/sherpa/6843823561',
+      'YouTube Music': 'https://music.youtube.com/playlist?list=OLAK5uy_mqYCraKhROTMRBhutLPd06S_fZvMb__7A',
+      Deezer: 'https://www.deezer.com/album/1163700142',
     },
   },
   { n: 5, sala: 'V', slug: 'the-maker', titulo: 'The Maker', fecha: '2026-12-28', enciende: '2026-12-17', proxima: true, duracion: 181, sinopsis: { es: 'Un taller siempre iluminado.', en: 'A workshop where the light never goes out.' } },

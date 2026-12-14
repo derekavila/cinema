@@ -1,5 +1,5 @@
 // CINEMA — sellos del boleto: uno por función al escuchar su avance; el reverso del boleto y el aviso del sello.
-import { FUNCIONES, TEXTOS, hoy } from './datos.js?v=19';
+import { FUNCIONES, TEXTOS, hoy } from './datos.js?v=20';
 
 const TXT = {
   es: { funciones: 'FUNCIONES', boton: 'Tu boleto', de: 'de', ayuda: 'Un sello por cada función: escucha su avance en la sala y sella tu boleto.',
