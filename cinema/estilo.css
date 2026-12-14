@@ -280,3 +280,169 @@ a.cartel { cursor: pointer; }
   .cartel { transition: none; }
   .cartel .rendija { animation: none; }
 }
+
+/* ---------- Boleto con sellos ---------- */
+.barra .mi-boleto { display: flex; align-items: center; gap: 6px; color: var(--tinta-clara); opacity: .8; font-size: 12px; letter-spacing: .06em; padding: 4px 2px; }
+.barra .mi-boleto svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.barra .mi-boleto:hover { opacity: 1; }
+.boleto-capa { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px;
+  background: rgba(10, 9, 8, .88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity .3s ease; }
+.boleto-capa.vista { opacity: 1; }
+.boleto-ventana { position: relative; width: min(640px, 100%); text-align: center; transform: translateY(12px) rotate(-1deg); transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.boleto-capa.vista .boleto-ventana { transform: none; }
+.boleto-ventana .reverso { width: 100%; height: auto; display: block; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .5)); }
+.boleto-ventana .cerrar { position: absolute; top: -40px; right: 0; width: 36px; height: 36px; font-size: 26px; line-height: 1; color: var(--tinta-clara); opacity: .8; }
+.boleto-ventana .cuenta { margin: 18px 0 6px; font-size: 13px; letter-spacing: .18em; color: var(--oro-luz); }
+.boleto-ventana .ayuda { margin: 0 auto 8px; max-width: 46ch; font-size: 16px; color: var(--claro); opacity: .85; }
+.boleto-ventana .lugar { margin: 0 auto; max-width: 46ch; font-size: 12px; color: var(--tinta-clara); opacity: .6; }
+.aviso-sello { position: fixed; left: 50%; bottom: 28px; z-index: 55; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 12px;
+  transform: translate(-50%, 20px); opacity: 0; transition: opacity .4s ease, transform .4s ease; text-align: left;
+  background: rgba(18, 15, 12, .94); border: 1px solid rgba(184, 154, 106, .45); border-radius: 3px; color: var(--tinta-clara); }
+.aviso-sello.vista { opacity: 1; transform: translate(-50%, 0); }
+.aviso-sello svg { width: 40px; height: 40px; flex: none; transform: rotate(-10deg); }
+.aviso-sello.oro { color: var(--oro-luz); }
+.aviso-sello span { display: grid; gap: 2px; font-size: 13px; letter-spacing: .04em; }
+.aviso-sello b { font-weight: 500; color: var(--claro); }
+.aviso-sello small { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .boleto-capa, .boleto-ventana, .aviso-sello { transition: none; } }
+/* Sellar en la sala */
+.sellar { display: flex; justify-content: center; margin: 8px auto 18px; min-height: 64px; }
+.sellar .marca svg, .marca-cartel svg { display: block; }
+.sellar .marca { width: 56px; height: 56px; flex: none; }
+.sellar svg circle { fill: none; }
+.sellar svg .base, .marca-cartel svg .base { stroke: var(--tinta-clara); stroke-opacity: .35; stroke-width: 1; stroke-dasharray: 2 3; }
+.sellar svg .avance, .marca-cartel svg .avance { stroke: var(--tinta-clara); stroke-width: 1.6; transition: stroke-dasharray .4s linear; }
+.sellar svg .interior, .marca-cartel svg .interior { stroke: var(--tinta-clara); stroke-width: .8; }
+.sellar svg text, .marca-cartel svg text { font: 500 15px var(--jost); fill: var(--tinta-clara); }
+.sellar.oro svg .avance, .sellar.oro svg .interior, .marca-cartel.oro svg .avance, .marca-cartel.oro svg .interior { stroke: var(--oro-luz); }
+.sellar.oro svg text, .marca-cartel.oro svg text { fill: var(--oro-luz); }
+.sellar .boton-sellar { display: flex; align-items: center; gap: 14px; padding: 6px 18px 6px 6px; text-align: left; border: 1px solid transparent; border-radius: 3px; color: var(--tinta-clara); }
+.sellar .boton-sellar[disabled] { cursor: default; opacity: .75; }
+.sellar .texto { display: grid; gap: 3px; }
+.sellar .texto b { font: 500 13px var(--jost); letter-spacing: .16em; text-transform: uppercase; color: var(--claro); }
+.sellar .boton-sellar[disabled] .texto b { color: var(--tinta-clara); opacity: .7; }
+.sellar .texto small { font-size: 12px; opacity: .7; }
+.sellar.listo .boton-sellar { border-color: rgba(184, 154, 106, .55); background: rgba(184, 154, 106, .08); }
+.sellar.listo .boton-sellar:hover { border-color: var(--oro-luz); background: rgba(232, 210, 154, .12); }
+.sellar.listo .marca { animation: latido 2.4s ease-in-out infinite; }
+@keyframes latido { 50% { transform: scale(1.06); filter: drop-shadow(0 0 6px rgba(232, 210, 154, .45)); } }
+.sellar.estampando .marca { animation: estampa .26s ease-in forwards; }
+@keyframes estampa { 0% { transform: scale(1); } 60% { transform: scale(1.35); opacity: .6; } 100% { transform: scale(.92) rotate(-10deg); opacity: 1; } }
+.sellar.sellado { align-items: center; gap: 14px; }
+.sellar.sellado .marca { transform: rotate(-10deg); }
+.sellar.sellado .ver { justify-self: start; padding: 0; font-size: 12px; color: var(--tinta-clara); opacity: .75; text-decoration: underline; text-underline-offset: 3px; }
+.sellar.sellado .ver:hover { opacity: 1; color: var(--oro-luz); }
+/* Marca del cartel */
+.marca-cartel { position: absolute; top: 5.5%; right: 7%; width: 13%; aspect-ratio: 1; z-index: 3; pointer-events: none; }
+.marca-cartel.pendiente { opacity: .8; }
+.marca-cartel.hecha { transform: rotate(-10deg); }
+.marca-cartel svg circle { fill: none; }
+/* Punto del boleto en la barra */
+.barra .mi-boleto { position: relative; }
+.barra .mi-boleto.pendiente::after { content: ""; position: absolute; top: 2px; left: 15px; width: 6px; height: 6px; border-radius: 50%; background: var(--oro-luz); box-shadow: 0 0 6px rgba(232, 210, 154, .8); }
+@media (prefers-reduced-motion: reduce) { .sellar.listo .marca, .sellar.estampando .marca { animation: none; } }
+.marca-cartel svg .base { stroke-width: 2.4; stroke-dasharray: 4.5 4; stroke-opacity: .7; stroke: var(--oro-luz); }
+.marca-cartel.pendiente svg .avance { display: none; }
+.marca-cartel.pendiente svg text { fill: var(--oro-luz); opacity: .8; }
+.marca-cartel.hecha svg .avance { stroke-width: 2.4; }
+
+/* Escalones del cartel antes de encenderse */
+.cartel .sinopsis { position: absolute; top: 76cqw; left: 8cqw; right: 8cqw; margin: 0; text-align: center; font: italic 300 4.4cqw/1.35 var(--serif); color: var(--tinta-clara); opacity: .9; }
+.cartel.manana .sombra { background: rgba(18, 15, 12, .38); }
+.cartel.manana .arte img { filter: grayscale(.25); }
+.cartel.manana .marco { opacity: .8; } .cartel.manana .sala { opacity: 1; } .cartel.manana .titulo { opacity: .95; }
+.cartel.manana { box-shadow: 0 0 9cqw rgba(232, 210, 154, .12); animation: vispera 3.2s ease-in-out infinite; }
+@keyframes vispera { 50% { box-shadow: 0 0 12cqw rgba(232, 210, 154, .2); } }
+.cartel.lejana .datos, .cartel.asoma .datos { opacity: .75; }
+@media (prefers-reduced-motion: reduce) { .cartel.manana { animation: none; } }
+.cartel .sinopsis.baja { top: 88cqw; }
+.cartel.lejana .datos, .cartel.asoma .datos { opacity: .95; }
+.cartel.lejana .datos b, .cartel.asoma .datos b { opacity: .7; }
+/* Sala en espera */
+.sala-v.espera .pantalla .arte-p { filter: grayscale(1); opacity: .2; }
+.sala-v.espera.paso-titulo .pantalla .arte-p { filter: grayscale(.85); opacity: .38; }
+.sala-v.espera.paso-manana .pantalla .arte-p { filter: grayscale(.3); opacity: .7; }
+.sala-v.espera .pantalla .titulo-p { opacity: .7; } .sala-v.espera.paso-manana .pantalla .titulo-p { opacity: 1; }
+.sala-v.espera .sala-p { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: 300 clamp(28px, 6cqw, 64px) var(--serif); color: var(--oro); opacity: .35; }
+.espera-info { display: flex; justify-content: center; align-items: center; gap: 18px; margin: 64px auto 0; }
+.espera-info svg { width: 56px; height: 56px; flex: none; }
+.espera-info svg circle { fill: none; stroke: var(--tinta-clara); stroke-opacity: .4; stroke-width: 1.2; stroke-dasharray: 2.5 3.5; }
+.espera-info svg text { font: 500 15px var(--jost); fill: var(--tinta-clara); opacity: .45; }
+.espera-info p { margin: 0; display: grid; gap: 4px; text-align: left; }
+.espera-info b { font: 500 12px var(--jost); letter-spacing: .2em; color: var(--tinta-clara); opacity: .6; }
+.espera-info span { font: 400 18px var(--jost); letter-spacing: .14em; color: var(--claro); }
+.espera-info span.fecha { color: var(--oro-luz); }
+/* Escalones de la sala en espera: el marco, la luz de fondo y el sello despiertan conforme se acerca su día */
+.sala-v.espera .marco-sala { transition: opacity .6s; }
+.sala-v.espera.paso-lejana .marco-sala { opacity: .22; }
+.sala-v.espera.paso-asoma .marco-sala { opacity: .42; }
+.sala-v.espera.paso-titulo .marco-sala { opacity: .7; }
+.sala-v.espera.paso-manana .marco-sala { opacity: 1; animation: vispera-sala 3.2s ease-in-out infinite; }
+@keyframes vispera-sala { 50% { filter: drop-shadow(0 0 10px rgba(232, 210, 154, .35)); } }
+.sala-v.espera .sueno { filter: grayscale(1) blur(22px); }
+.sala-v.espera.paso-asoma .sueno { opacity: .14; }
+.sala-v.espera.paso-titulo .sueno { opacity: .26; filter: grayscale(.8) blur(22px); }
+.sala-v.espera.paso-manana .sueno { opacity: .5; filter: grayscale(.3) blur(22px); }
+.sala-v.espera.paso-lejana .pantalla { background: #09080A; }
+.sala-v.espera.paso-lejana .sala-p { opacity: .22; }
+.sala-v.espera.paso-lejana .espera-info { opacity: .6; }
+.sala-v.espera.paso-asoma .espera-info { opacity: .8; }
+.sala-v.espera.paso-manana .espera-info svg circle { stroke: var(--oro-luz); stroke-opacity: .7; }
+.sala-v.espera.paso-manana .espera-info svg text { fill: var(--oro-luz); opacity: .8; }
+@media (prefers-reduced-motion: reduce) { .sala-v.espera.paso-manana .marco-sala { animation: none; } }
+/* Dithering de la pantalla: ruido de ±1 o 2 niveles que rompe los escalones de los degradados oscuros */
+.pantalla::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: url(img/dither.png?v=2) 0 0 / 128px 128px; mix-blend-mode: overlay; image-rendering: pixelated; }
+.pantalla canvas.polvo-p { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
+.sala-v.espera.paso-titulo .bajo-pantalla h1 { opacity: .7; }
+@media (max-width: 760px) { .sala-v.espera .bajo-pantalla + .espera-info { margin-top: 40px; } }
+/* En celular el título va debajo de la pantalla: la ilustración baja para quedar centrada (su dibujo está al 38 % de la imagen) */
+@media (max-width: 760px) { .pantalla .arte-p:not(.completa) { top: 6.5cqw; } }
+
+/* Taquilla de ensueño: boleto vertical y marquesina apagada que se enciende al entrar */
+.entrada main { width: min(420px, 92vw); }
+.entrada svg { width: auto; height: min(52vh, 580px); max-width: 100%; margin: 14px auto 12px; }
+.entrada .acciones { height: 96px; }
+.entrada .marquesina-e { margin: 0 0 clamp(14px, 3vh, 30px); text-align: center; pointer-events: none;
+  font: 500 clamp(30px, 7vw, 56px) var(--jost); letter-spacing: .32em; text-indent: .32em; line-height: 1; }
+.entrada .marquesina-e span { color: #26221d; text-shadow: 0 1px 0 rgba(242, 238, 230, .05), 0 -1px 0 rgba(0, 0, 0, .6);
+  transition: color .5s var(--suave), text-shadow .9s var(--suave); transition-delay: calc(var(--i) * 140ms); }
+.entrada .marquesina-e.encendida span { color: var(--claro);
+  text-shadow: 0 0 14px rgba(232, 210, 154, .55), 0 0 42px rgba(232, 210, 154, .25); }
+@media (max-height: 640px) { .entrada .marquesina-e { display: none; } }
+@media (prefers-reduced-motion: reduce) { .entrada .marquesina-e span { transition: none; } }
+
+/* Reverso vertical en la ventana del boleto: cabe en la pantalla */
+.boleto-ventana { width: min(380px, 100%); }
+.boleto-ventana .reverso { width: auto; height: min(68vh, 640px); max-width: 100%; margin: 0 auto; }
+.boleto-ventana .cerrar { top: -6px; right: -44px; }
+@media (max-width: 760px) { .boleto-ventana .cerrar { right: 0; top: -40px; } }
+/* Banda diagonal en la esquina del cartel del día */
+.cartel .banda { position: absolute; z-index: 4; top: 9cqw; left: -16cqw; width: 64cqw; padding: 1.6cqw 0; transform: rotate(-45deg);
+  text-align: center; font: 500 3.4cqw var(--jost); letter-spacing: .24em; text-indent: .24em; color: #1a140c;
+  background: linear-gradient(90deg, #B89A6A, #E8D29A 50%, #B89A6A); box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, .45); pointer-events: none; }
+/* Volteo del boleto: en la taquilla (frente → dorso) y en la ventana (al tocarlo) */
+.entrada main { position: relative; }
+.entrada svg.girando { transition: transform .32s ease-in; transform: perspective(1200px) rotateY(90deg); }
+.entrada .dorso-e { position: absolute; left: 0; right: 0; pointer-events: none; transform: perspective(1200px) rotateY(-90deg); transition: transform .38s ease-out; }
+.entrada .dorso-e.vista { transform: perspective(1200px) rotateY(0); }
+.entrada .dorso-e svg { margin: 0 auto; }
+.boleto-ventana .reverso { height: auto; }
+.boleto-ventana .volteo { display: grid; perspective: 1400px; background: none; border: 0; padding: 0; margin: 0 auto; cursor: pointer; width: min(340px, 86vw, calc(64vh * .66)); }
+.boleto-ventana .volteo .cara { grid-area: 1 / 1; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .7s cubic-bezier(.3, .7, .2, 1); }
+.boleto-ventana .volteo .cara svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .5)); }
+.boleto-ventana .volteo .cara.frente { transform: rotateY(180deg); }
+.boleto-ventana .volteo.volteado .cara.dorso { transform: rotateY(-180deg); }
+.boleto-ventana .volteo.volteado .cara.frente { transform: rotateY(0); }
+.boleto-ventana .voltear-pista { margin: 10px 0 0; font-size: 12px; color: var(--tinta-clara); opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .boleto-ventana .volteo .cara { transition: none; } }
+/* El boleto vuela a su ícono al entrar; el ícono brilla y un globo dice dónde vive */
+
+.barra .mi-boleto.llega { opacity: 1; color: var(--oro-luz); animation: llega-boleto 1.2s ease-in-out 2; }
+@keyframes llega-boleto { 50% { transform: scale(1.18); filter: drop-shadow(0 0 8px rgba(232, 210, 154, .8)); } }
+.globo-boleto { position: fixed; z-index: 70; padding: 8px 12px; border-radius: 3px; background: rgba(18, 15, 12, .95); border: 1px solid rgba(184, 154, 106, .55);
+  color: var(--claro); font: 400 13px var(--jost); letter-spacing: .04em; opacity: 0; transform: translateY(-4px); transition: opacity .4s, transform .4s; pointer-events: none; }
+.globo-boleto::before { content: ""; position: absolute; top: -6px; right: 14px; width: 10px; height: 10px; background: inherit; border-left: inherit; border-top: inherit; transform: rotate(45deg); }
+.globo-boleto.vista { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .barra .mi-boleto.llega { animation: none; } }
+

@@ -1,7 +1,8 @@
 // CINEMA — vistas (estrenos, cartelera completa, sala), entrada y efectos.
-import { FUNCIONES, TEXTOS, ARTISTA, estado } from './datos.js?v=17';
-import { sonido } from './sonido.js?v=17';
-import { montarEntrada } from './boleto.js?v=17';
+import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, estado, encendida, hoy } from './datos.js?v=18';
+import { sonido } from './sonido.js?v=18';
+import { montarEntrada } from './boleto.js?v=18';
+import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello } from './sellos.js?v=18';
 
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista'), pie = $('#pie'), barra = $('.barra');
@@ -9,6 +10,8 @@ const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const conPuntero = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 let boleto = null;
+// Solo en local: «?taquilla» en la dirección borra el boleto para volver a ver la entrada.
+try { if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && new URLSearchParams(location.search).has('taquilla')) localStorage.removeItem('cinema.boleto'); } catch (_) {}
 try { boleto = JSON.parse(localStorage.getItem('cinema.boleto')); } catch (_) {}
 let lang = boleto?.lang || ((navigator.language || 'es').startsWith('es') ? 'es' : 'en');
 const T = () => TEXTOS[lang];
@@ -22,7 +25,31 @@ const fechaLarga = iso => { const [a, m, d] = iso.split('-').map(Number); return
 const minSeg = s => T().minSeg(Math.floor(s / 60), s % 60);
 const reloj = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const visible = f => (f.avance ? 'estreno' : estado(f));   // la que tiene avance se muestra iluminada
+// La sala (con su avance) abre desde el día de adviento de la función.
+const conSala = f => !!f.avance && (!f.enciende || encendida(f));
+const visible = f => (conSala(f) || encendida(f) ? 'estreno' : estado(f));   // con sala o ya encendida, iluminada
+// Funciones encendidas, en el orden en que se encendieron; la última es la del día.
+const encendidas = () => FUNCIONES.filter(f => conSala(f) || encendida(f)).sort((a, b) => (a.enciende || a.fecha || '').localeCompare(b.enciende || b.fecha || ''));
+
+// Escalón de una función que todavía no se enciende, contando los días que le faltan (desde el anuncio):
+// más de 3 «lejana», 3 «asoma», 2 «titulo», 1 «manana». Sin escalón: antes del anuncio, encendida o sin día.
+const dia = iso => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d); };
+function escalon(f) {
+  if (!f.enciende || conSala(f)) return null;
+  const h = hoy(), h0 = new Date(h.getFullYear(), h.getMonth(), h.getDate());
+  if (h0 < dia(ANUNCIO)) return null;
+  // Ya es su día pero su avance todavía no se sube: la sala espera con «hoy» (nunca un cartel sin entrada).
+  if (encendida(f)) return 'hoy';
+  const faltan = Math.round((dia(f.enciende) - h0) / 864e5);
+  return faltan <= 1 ? 'manana' : faltan === 2 ? 'titulo' : faltan === 3 ? 'asoma' : 'lejana';
+}
+
+// Banda diagonal «ESTRENO» en el cartel de la pieza cuyo avance se estrena hoy.
+const hoyISO = () => { const h = hoy(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`; };
+function banda(f, t) {
+  if (!f.enciende || f.enciende !== hoyISO()) return '';
+  return `<span class="banda" aria-hidden="true">${t.estrenoBanda}</span>`;
+}
 
 // ---------- Cartel ----------
 const MARCO = `<svg class="marco" viewBox="0 0 300 450" preserveAspectRatio="none" aria-hidden="true">
@@ -37,14 +64,17 @@ const MARCO = `<svg class="marco" viewBox="0 0 300 450" preserveAspectRatio="non
 </svg>`;
 
 function cartel(f) {
-  const v = visible(f), t = T();
+  const v = visible(f), t = T(), paso = escalon(f);
+  if (paso) return cartelEscalon(f, paso, t);
   // Escalones de luz: lejana (rendija) → se asoma → próximamente (sin fecha) → con fecha → estrenada.
   const programada = v === 'proxima' && !!f.fecha, lejana = v === 'sombra' && !f.asoma;
   const clase = programada ? 'proxima programada' : v === 'proxima' ? 'proxima' : lejana ? 'en-sombra lejana' : v === 'sombra' ? 'en-sombra asoma' : '';
   let datos;
-  if (v === 'estreno' && f.avance) {
+  if (v === 'estreno' && conSala(f)) {
     // Estrenada con sala: llamada a escuchar; antes de su fecha, al avance.
     datos = `<div class="llamada"><span><i aria-hidden="true"></i>${estado(f) === 'estreno' ? t.ctaEscuchala : t.ctaAvance}</span></div>`;
+  } else if (v === 'estreno' && f.fecha && estado(f) !== 'estreno') {
+    datos = `<div class="datos una"><div><b>${t.estreno}</b><span class="fecha">${fechaCorta(f.fecha)}</span></div></div>`;
   } else if (v === 'estreno') {
     datos = `<div class="datos"><div><b>${t.funcion}</b><span>${f.fecha ? fechaCorta(f.fecha) : '—'}</span></div>
       <div><b>${t.duracion}</b><span>${f.duracion ? minSeg(f.duracion).toUpperCase() : '—'}</span></div></div>`;
@@ -56,13 +86,29 @@ function cartel(f) {
   else datos = `<div class="datos una"><div><b>${t.porAnunciar}</b></div></div>`;
   const dentro = `<div class="arte"><img src="${img(f)}" alt="" loading="lazy" decoding="async"></div>
     ${v !== 'estreno' ? '<div class="sombra"></div>' : ''}${MARCO}
-    <span class="sala">${f.sala}</span>
+    <span class="sala">${f.sala}</span>${conSala(f) ? marcaCartel(f) : ''}${banda(f, t)}
     ${v !== 'sombra' ? `<h3 class="titulo${f.titulo.length > 14 ? ' largo' : ''}">${esc(f.titulo)}</h3>` : ''}
     ${v === 'estreno' && f.tagline ? `<p class="tagline">${esc(f.tagline[lang])}</p>` : ''}${datos}`;
   const etiqueta = `${t.sala} ${f.sala}${v !== 'sombra' ? ' · ' + f.titulo : ''}`;
-  return f.avance
+  return conSala(f)
     ? `<a class="cartel ${clase}" href="#/sala/${f.slug}" aria-label="${esc(etiqueta)}">${dentro}</a>`
     : `<div class="cartel ${clase}" role="img" aria-label="${esc(etiqueta)}">${dentro}</div>`;
+}
+
+// Cartel en su escalón: se revela poco a poco hasta el día en que se enciende.
+function cartelEscalon(f, paso, t) {
+  const clase = { lejana: 'en-sombra lejana', asoma: 'en-sombra asoma', titulo: 'proxima', manana: 'proxima programada manana', hoy: 'proxima programada manana' }[paso];
+  const [, m, d] = f.enciende.split('-');
+  const esHoy = f.enciende === hoyISO();
+  const cuando = paso === 'manana' || (paso === 'hoy' && esHoy) ? `<span class="fecha">${paso === 'hoy' ? t.hoyTxt : t.manana}</span>` : `<span>${d} · ${m}</span>`;
+  const conTitulo = paso === 'titulo' || paso === 'manana' || paso === 'hoy';
+  return `<a class="cartel ${clase} escalon-${paso}" href="#/sala/${f.slug}" aria-label="${esc(`${t.sala} ${f.sala}${conTitulo ? ' · ' + f.titulo : ''}`)}">
+    <div class="arte"><img src="${img(f)}" alt="" loading="lazy" decoding="async"></div><div class="sombra"></div>${MARCO}
+    <span class="sala">${f.sala}</span>${banda(f, t)}
+    ${conTitulo ? `<h3 class="titulo${f.titulo.length > 14 ? ' largo' : ''}">${esc(f.titulo)}</h3>` : ''}
+    ${(paso === 'manana' || paso === 'hoy') && f.sinopsis ? `<p class="sinopsis${f.titulo.length > 12 ? ' baja' : ''}">${esc(f.sinopsis[lang])}</p>` : ''}
+    <div class="datos una"><div><b>${t.seEnciende}</b>${cuando}</div></div>
+  </a>`;
 }
 
 // ---------- Marquesina ----------
@@ -105,12 +151,46 @@ function polvo(canvas) {
   requestAnimationFrame(paso);
 }
 
+// Polvo en la pantalla de una sala: motas chicas y nítidas, algunas grandes y desenfocadas, a velocidad constante.
+// Solo en las salas con avance. `nivel` (0 a 1) define cuántas hay; se detiene fuera de la vista o con «reducir movimiento».
+function polvoPantalla(canvas, nivel) {
+  if (quieto() || !canvas || nivel <= 0) return;
+  const c = canvas.getContext('2d'); let w, h, vivo = true, enVista = true;
+  const medir = () => { const r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    w = r.width; h = r.height; canvas.width = w * d; canvas.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); };
+  medir(); new ResizeObserver(medir).observe(canvas);
+  const sprites = Array.from({ length: 6 }, (_, k) => { const o = document.createElement('canvas'); o.width = o.height = 48; const g = o.getContext('2d'), duro = 1 - k / 5;
+    const gr = g.createRadialGradient(24, 24, 0, 24, 24, 22); gr.addColorStop(0, 'rgba(253,239,226,1)'); gr.addColorStop(0.35 + duro * 0.5, `rgba(253,239,226,${0.5 + duro * 0.4})`); gr.addColorStop(1, 'rgba(253,239,226,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 48, 48); return o; });
+  const motas = Array.from({ length: Math.round(110 * nivel) }, () => { const z = Math.random() ** 3.2;
+    return { x: Math.random(), y: Math.random(), z, r: 0.7 + z * z * 5, a: (0.18 + Math.random() * 0.4) * (1 - z * 0.6), v: 0.5 + z, f: Math.random() * 6 }; });
+  new IntersectionObserver(e => { enVista = e[0].isIntersecting; }).observe(canvas);
+  const t0 = performance.now();
+  const paso = now => {
+    if (!canvas.isConnected) { vivo = false; return; }
+    if (enVista && !document.hidden) {
+      const t = (now - t0) / 1000, esc = w / 900; c.clearRect(0, 0, w, h);
+      for (const m of motas) {
+        const y = ((m.y * h - t * 9 * m.v * esc) % h + h) % h, x = m.x * w + Math.sin(t * 0.45 + m.f) * (3 + m.z * 8) * esc;
+        const d = m.r * 2 * (1 + m.z * 0.8) * Math.max(0.7, esc);
+        c.globalAlpha = m.a * (0.75 + 0.25 * Math.sin(t * 1.6 + m.f)); c.drawImage(sprites[Math.min(5, Math.round(m.z * 5))], x - d / 2, y - d / 2, d, d);
+      }
+      c.globalAlpha = 1;
+    }
+    if (vivo) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+
 // ---------- Vistas ----------
 function vistaEstrenos(encender) {
   const t = T();
-  const principales = FUNCIONES.filter(f => f.avance);
-  const prox = FUNCIONES.filter(f => !f.avance && estado(f) === 'proxima');
-  const fila = [prox[0] && { f: prox[0] }, ...principales.map(f => ({ f, principal: true })), prox[1] && { f: prox[1] }].filter(Boolean);
+  // Antes del adviento: próxima, Sherpa, próxima. Durante: la anterior, la del día y la que sigue.
+  const luz = encendidas(), dia = luz[luz.length - 1];
+  const prox = FUNCIONES.filter(f => !luz.includes(f) && estado(f) === 'proxima').sort((a, b) => (a.enciende || '9').localeCompare(b.enciende || '9'));
+  const fila = (dia && dia.enciende && !conSala(dia)
+    ? [luz.length > 1 && { f: luz[luz.length - 2] }, { f: dia, principal: true }, prox[0] && { f: prox[0] }]
+    : [prox[0] && { f: prox[0] }, ...luz.map(f => ({ f, principal: true })), prox[1] && { f: prox[1] }]).filter(Boolean);
   barraPara({ volver: null, centro: '' });
   vista.innerHTML = marquesina(encender) + `
     <section class="estrenos">
@@ -142,18 +222,18 @@ function vistaCartelera() {
     txt.textContent = `${FUNCIONES[mejor].sala} ${t.de} XII`;
   };
   rej.addEventListener('scroll', () => requestAnimationFrame(actualizar), { passive: true });
-  const ini = FUNCIONES.findIndex(f => f.avance);
+  const ini = Math.max(0, FUNCIONES.indexOf(encendidas().pop()));
   requestAnimationFrame(() => { if (getComputedStyle(rej).display === 'flex') { const el = items[ini]; rej.scrollLeft = el.offsetLeft - (rej.clientWidth - el.offsetWidth) / 2; } actualizar(); });
 }
 
 function vistaSala(slug) {
-  const f = FUNCIONES.find(x => x.slug === slug && x.avance);
-  if (!f) { location.hash = '#/cartelera'; return; }
+  const f = FUNCIONES.find(x => x.slug === slug && conSala(x));
+  if (!f) { const e = FUNCIONES.find(x => x.slug === slug && escalon(x)); if (e) { vistaEspera(e, escalon(e)); return; } location.hash = '#/cartelera'; return; }
   const t = T(), v = estado(f);
   barraPara({ volver: { href: '#/cartelera', texto: t.volverCartelera }, centro: `${t.sala} ${f.sala}` });
   const i = FUNCIONES.indexOf(f), ant = FUNCIONES[i - 1], sig = FUNCIONES[i + 1];
-  const navTxt = x => (x.avance ? (visible(x) === 'estreno' ? x.titulo : t.proximamente) : estado(x) === 'proxima' ? t.proximaFuncion.toLowerCase() : t.proximamente);
-  const navLado = (x, lado) => !x ? '<span></span>' : `<${x.avance ? `a href="#/sala/${x.slug}"` : 'span class="apagada"'} class="${lado}">${lado === 'izq' ? '← ' : ''}${t.sala.charAt(0) + t.sala.slice(1).toLowerCase()} ${x.sala}${lado === 'der' ? ' →' : ''}<small>${navTxt(x).charAt(0).toUpperCase() + navTxt(x).slice(1)}</small></${x.avance ? 'a' : 'span'}>`;
+  const navTxt = x => navTexto(x, t);
+  const navLado = (x, lado) => navSala(x, lado, t);
   const plataformas = Object.entries(f.enlaces || {});
   const escuchar = v === 'estreno' && plataformas.length
     ? `<p>${t.escuchala}</p><div class="plataformas">${plataformas.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>`
@@ -161,7 +241,7 @@ function vistaSala(slug) {
   vista.innerHTML = `<section class="sala-v">
     <div class="sueno"><img src="${img(f)}" alt=""></div>
     <div class="escenario" data-aparece>
-      <div class="pantalla"><img class="arte-p" src="img/sala-${String(f.n).padStart(2, '0')}-${f.slug}.jpg${VI}" alt="" onerror="this.onerror=null;this.src='${img(f)}';this.classList.add('completa')"><div class="vineta-p"></div>
+      <div class="pantalla"><img class="arte-p" src="img/sala-${String(f.n).padStart(2, '0')}-${f.slug}.jpg${VI}" alt="" onerror="this.onerror=null;this.src='${img(f)}';this.classList.add('completa')"><canvas class="polvo-p" aria-hidden="true"></canvas><div class="vineta-p"></div>
         <h2 class="titulo-p">${esc(f.titulo)}</h2>${f.tagline ? `<p class="tagline-p">${esc(f.tagline[lang])}</p>` : ''}
         <canvas class="cola" aria-hidden="true"></canvas></div>
     </div>
@@ -171,6 +251,7 @@ function vistaSala(slug) {
       <div class="pista" role="slider" aria-label="${t.avance}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i></div>
       <div class="tiempos"><span>${t.avance}</span><span class="tiempo">0:00 / 0:45</span></div>
     </div>
+    <div class="sellar" data-aparece style="--i:2"></div>
     <div class="escuchar" data-aparece style="--i:2">${escuchar}</div>
     <svg class="divisor" viewBox="0 0 480 16" aria-hidden="true"><path d="M0 8H226M254 8H480" stroke="#B89A6A" stroke-opacity=".6"/><path d="M240 1L247 8L240 15L233 8Z" fill="#B89A6A"/></svg>
     <div class="ficha" data-aparece>
@@ -179,7 +260,43 @@ function vistaSala(slug) {
     </div>
     <nav class="nav-salas">${navLado(ant, 'izq')}${navLado(sig, 'der')}</nav>
   </section>`;
-  marcoSala(); reproductor(f);
+  marcoSala(); reproductor(f); polvoPantalla($('.pantalla .polvo-p'), 1);
+}
+
+// Navegación entre salas: enlaza a las encendidas y a las que esperan su avance.
+function navTexto(x, t) {
+  const p = escalon(x);
+  if (p) return p === 'titulo' || p === 'manana' || p === 'hoy' ? x.titulo : t.proximamente;
+  return conSala(x) || encendida(x) ? (visible(x) === 'estreno' ? x.titulo : t.proximamente) : estado(x) === 'proxima' ? t.proximaFuncion.toLowerCase() : t.proximamente;
+}
+function navSala(x, lado, t) {
+  if (!x) return '<span></span>';
+  const va = conSala(x) || !!escalon(x), txt = navTexto(x, t);
+  return `<${va ? `a href="#/sala/${x.slug}"` : 'span class="apagada"'} class="${lado}">${lado === 'izq' ? '← ' : ''}${t.sala.charAt(0) + t.sala.slice(1).toLowerCase()} ${x.sala}${lado === 'der' ? ' →' : ''}<small>${txt.charAt(0).toUpperCase() + txt.slice(1)}</small></${va ? 'a' : 'span'}>`;
+}
+
+// Sala en espera: la pantalla apagada con lo que el cartel ya reveló, la fecha de su avance y el sello vacío.
+function vistaEspera(f, paso) {
+  const t = T(), [, m, d] = f.enciende.split('-'), conTitulo = paso === 'titulo' || paso === 'manana' || paso === 'hoy';
+  if (paso === 'hoy') paso = 'manana';
+  barraPara({ volver: { href: '#/cartelera', texto: t.volverCartelera }, centro: `${t.sala} ${f.sala}` });
+  const i = FUNCIONES.indexOf(f), ant = FUNCIONES[i - 1], sig = FUNCIONES[i + 1];
+  vista.innerHTML = `<section class="sala-v espera paso-${paso}">
+    ${paso !== 'lejana' ? `<div class="sueno"><img src="${img(f)}" alt=""></div>` : ''}
+    <div class="escenario" data-aparece>
+      <div class="pantalla">${paso !== 'lejana' ? `<img class="arte-p" src="img/sala-${String(f.n).padStart(2, '0')}-${f.slug}.jpg${VI}" alt="" onerror="this.onerror=null;this.src='${img(f)}';this.classList.add('completa')">` : ''}<div class="vineta-p"></div>
+        ${conTitulo ? `<h2 class="titulo-p">${esc(f.titulo)}</h2>` : paso === 'lejana' ? `<p class="sala-p">${f.sala}</p>` : ''}
+        ${paso === 'manana' && f.sinopsis ? `<p class="tagline-p">${esc(f.sinopsis[lang])}</p>` : ''}</div>
+    </div>
+    ${conTitulo ? `<div class="bajo-pantalla" data-aparece><h1>${esc(f.titulo)}</h1>${paso === 'manana' && f.sinopsis ? `<p>${esc(f.sinopsis[lang])}</p>` : ''}</div>` : ''}
+    <div class="espera-info" data-aparece style="--i:1">
+      <svg viewBox="-32 -32 64 64" aria-hidden="true"><circle r="25" class="base"/><text y="5" text-anchor="middle">${f.sala}</text></svg>
+      <p><b>${t.seEnciende}</b><span${paso === 'manana' && (!encendida(f) || f.enciende === hoyISO()) ? ' class="fecha"' : ''}>${paso === 'manana' ? (!encendida(f) ? t.manana : f.enciende === hoyISO() ? t.hoyTxt : `${d} · ${m}`) : `${d} · ${m}`}</span></p>
+    </div>
+    <svg class="divisor" viewBox="0 0 480 16" aria-hidden="true"><path d="M0 8H226M254 8H480" stroke="#B89A6A" stroke-opacity=".6"/><path d="M240 1L247 8L240 15L233 8Z" fill="#B89A6A"/></svg>
+    <nav class="nav-salas">${navSala(ant, 'izq', t)}${navSala(sig, 'der', t)}</nav>
+  </section>`;
+  marcoSala();
 }
 
 // Marco de la pantalla: filete interior y marco exterior con un escalón al centro, a la medida de la pantalla.
@@ -213,6 +330,7 @@ function reproductor(f) {
   const pintar = () => { const d = audio.duration || 45, p = (audio.currentTime / d) * 100; relleno.style.width = p + '%'; barraP.setAttribute('aria-valuenow', Math.round(p)); tiempo.textContent = `${reloj(audio.currentTime)} / ${reloj(d)}`; };
   audio.addEventListener('timeupdate', pintar); audio.addEventListener('loadedmetadata', pintar);
   audio.addEventListener('ended', () => { icono(false); });
+  montarSellar($('.sellar'), f, audio, lang);
   barraP.addEventListener('click', e => { const r = barraP.getBoundingClientRect(); if (audio.duration) audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration; pintar(); });
   let contando = false;
   btn.addEventListener('click', async () => {
@@ -260,11 +378,22 @@ function barraPara({ volver, centro }) {
   if (volver) { v.href = volver.href; v.textContent = volver.texto; v.style.visibility = ''; } else v.style.visibility = 'hidden';
   $('.centro', barra).textContent = centro;
   barra.querySelectorAll('.idioma button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
-  pintarSonido();
+  pintarSonido(); pintarBoleto();
 }
 // Ícono de volumen (Lucide, ISC): con ondas si suena, con cruz si está apagado.
 const BOCINA = '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>';
 const ICONO_SONIDO = { si: BOCINA + '<path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>', no: BOCINA + '<path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/>' };
+// Botón del boleto: ícono (Lucide «ticket», ISC) y cuántos sellos lleva.
+const ICONO_BOLETO = '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>';
+function pintarBoleto() {
+  const b = $('.mi-boleto', barra); if (!b) return;
+  b.style.visibility = boleto ? '' : 'hidden';
+  const n = cuenta();
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONO_BOLETO}</svg><span>${n}/12</span>`;
+  // Punto dorado: hay una sala abierta cuyo sello todavía no tomas.
+  b.classList.toggle('pendiente', !!boleto && FUNCIONES.some(f => conSala(f) && !tieneSello(f)));
+  b.setAttribute('aria-label', `${textoBoton(lang)} · ${n}/12`);
+}
 function pintarSonido() {
   const s = $('.sonido', barra), si = sonido.activo;
   s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONO_SONIDO[si ? 'si' : 'no']}</svg>`;
@@ -314,10 +443,15 @@ function pintar() {
   if (!h) scrollTo(0, 0); else scrollTo({ top: 0, behavior: 'instant' });
 }
 function cambiarIdioma(l) {
-  lang = l; if (boleto) { boleto.lang = l; localStorage.setItem('cinema.boleto', JSON.stringify(boleto)); }
+  lang = l;
+  // Lee el boleto guardado (con los sellos de esta visita) antes de cambiarle el idioma.
+  if (boleto) { try { boleto = JSON.parse(localStorage.getItem('cinema.boleto')) || boleto; } catch (_) {}
+    boleto.lang = l; localStorage.setItem('cinema.boleto', JSON.stringify(boleto)); }
   const y = scrollY; pintar(); scrollTo(0, y);
 }
 barra.querySelectorAll('.idioma button').forEach(b => b.addEventListener('click', () => cambiarIdioma(b.dataset.l)));
+$('.mi-boleto', barra).addEventListener('click', () => abrirBoleto(lang));
+document.addEventListener('cinema:sello', pintarBoleto);
 $('.sonido', barra).addEventListener('click', () => { sonido.iniciar(); sonido.activar(!sonido.activo); pintarSonido(); });
 addEventListener('hashchange', pintar);
 // Quien vuelve no pasa por taquilla; el sonido se prepara con su primer toque.
@@ -327,6 +461,35 @@ addEventListener('pointerdown', () => sonido.iniciar(), { once: true });
 const fondoBarra = () => barra.classList.toggle('con-fondo', scrollY > 40);
 addEventListener('scroll', fondoBarra, { passive: true });
 
+// Al entrar por la taquilla (tu boleto ya voló a su ícono): el ícono brilla y un globo dice dónde vive.
+function guiarBoleto() {
+  const b = $('.mi-boleto', barra); if (!b) return;
+  const destino = b.getBoundingClientRect();
+  const globo = () => {
+    b.classList.add('llega');
+    const g = document.createElement('div'); g.className = 'globo-boleto'; g.textContent = T().boletoAqui;
+    g.style.top = destino.bottom + 12 + 'px'; g.style.right = Math.max(12, innerWidth - destino.right - 8) + 'px';
+    document.body.appendChild(g); requestAnimationFrame(() => g.classList.add('vista'));
+    setTimeout(() => { g.classList.remove('vista'); b.classList.remove('llega'); setTimeout(() => g.remove(), 500); }, 4200);
+  };
+  globo();
+}
+
+// Caja que ocupan varias letras en pantalla.
+function caja(els) { const rs = els.map(x => x.getBoundingClientRect()); const l = Math.min(...rs.map(r => r.left)), t = Math.min(...rs.map(r => r.top));
+  return { left: l, top: t, width: Math.max(...rs.map(r => r.right)) - l, height: Math.max(...rs.map(r => r.bottom)) - t }; }
+// El logo de la portada arranca donde estaba la marquesina de la taquilla y crece hasta su lugar (el mismo elemento: sin cambio al final).
+function vueloLogo(entrada, rM) {
+  const logo = $('.marquesina .logo'); if (!logo || !logo.firstChild) return;
+  const rango = document.createRange(); rango.selectNodeContents(logo); const rL = rango.getBoundingClientRect(), rB = logo.getBoundingClientRect();
+  entrada.querySelector('.marquesina-e').style.visibility = 'hidden';
+  const cxL = rL.left + rL.width / 2, cyL = rL.top + rL.height / 2, cxM = rM.left + rM.width / 2, cyM = rM.top + rM.height / 2, k = rM.width / rL.width;
+  logo.style.animation = 'none'; logo.style.opacity = 1;
+  logo.style.transformOrigin = `${cxL - rB.left}px ${cyL - rB.top}px`;
+  logo.animate([{ transform: `translate(${cxM - cxL}px, ${cyM - cyL}px) scale(${k})` }, { transform: 'none' }],
+    { duration: 1300, easing: 'cubic-bezier(.5, 0, .2, 1)' });
+}
+
 // ---------- Inicio ----------
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 if (!boleto) {
@@ -335,8 +498,12 @@ if (!boleto) {
   montarEntrada(e, { numero, alEntrar: l => {
     lang = l; boleto = { lang: l, numero, fecha: new Date().toISOString().slice(0, 10) };
     localStorage.setItem('cinema.boleto', JSON.stringify(boleto));
+    // Las letras de la marquesina de la taquilla se convierten en el logo de la portada.
+    const letras = [...e.querySelectorAll('.marquesina-e span')], rM = letras.length ? caja(letras) : null;
     pintar(); document.body.style.overflow = ''; e.classList.add('fuera');
-    barra.style.transition = 'opacity 1.2s ease 1s'; barra.style.opacity = 1;
+    if (rM && !quieto()) vueloLogo(e, rM);
+    setTimeout(guiarBoleto, 300);
+    barra.style.transition = 'opacity .5s ease'; barra.style.opacity = 1;
     setTimeout(() => sonido.ambiente(0.06, 3, 2, 5), 1500);
     setTimeout(() => e.remove(), 1300);
   } });
