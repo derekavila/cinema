@@ -409,7 +409,7 @@ function pintarPie() {
       <path d="M720 13.5L722.5 16L720 18.5L717.5 16Z" fill="#E8D29A" fill-opacity=".85"/></svg>
     <p class="logo-pie">CINEMA</p><p class="lema">${t.lema}</p>
     <div class="columnas">
-      <div><span class="etiqueta">${t.escuchar}</span><a href="${ARTISTA.spotify}" target="_blank" rel="noopener">Spotify</a><a href="${ARTISTA.bandcamp}" target="_blank" rel="noopener">Bandcamp</a></div>
+      <div><span class="etiqueta">${t.escuchar}</span><a href="${ARTISTA.spotify}" target="_blank" rel="noopener">Spotify</a></div>
       <div><span class="etiqueta">${t.seguir}</span><a href="${ARTISTA.instagram}" target="_blank" rel="noopener">Instagram</a><a href="${ARTISTA.facebook}" target="_blank" rel="noopener">Facebook</a><a href="${ARTISTA.tiktok}" target="_blank" rel="noopener">TikTok</a></div>
       <div><span class="etiqueta">${t.funciones}</span><a href="#/">${t.estrenos.charAt(0) + t.estrenos.slice(1).toLowerCase()}</a><a href="#/cartelera">${t.cartelera}</a>${sherpa ? `<a href="${sherpa.preguardado}" target="_blank" rel="noopener">${t.preguardar} ${sherpa.titulo}</a>` : ''}</div>
       <div><span class="etiqueta">${t.contacto}</span><a href="mailto:${ARTISTA.correo}">${ARTISTA.correo}</a><a href="mailto:${ARTISTA.correo}?subject=CINEMA">${t.prensa}</a></div>
