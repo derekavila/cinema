@@ -29,7 +29,7 @@ export const FUNCIONES = [
   { n: 3, sala: 'III', slug: 'the-stone', titulo: 'The Stone', fecha: '2026-12-28', enciende: '2026-12-26', asoma: true, sinopsis: { es: 'Una piedra que cambia a quien la encuentra.', en: 'A stone that changes whoever finds it.' } },
   {
     n: 4, sala: 'IV', slug: 'sherpa', titulo: 'Sherpa',
-    fecha: '2026-12-14', enciende: '2026-12-14', duracion: 375,
+    fecha: '2026-12-14', enciende: '2026-12-14', doradoHasta: '2026-12-16', duracion: 375,
     tagline: { es: 'Una llamada desde la cima', en: 'A call from the summit' },
     avance: 'avances/sherpa.mp3',
     // Antes del estreno, el pre-guardado; después, las tiendas.

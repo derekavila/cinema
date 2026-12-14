@@ -1,6 +1,6 @@
 // CINEMA — sellos del boleto: uno por función al escuchar su avance; el reverso del boleto y el aviso del sello.
-import { FUNCIONES, TEXTOS, hoy } from './datos.js?v=22';
-import { sonido } from './sonido.js?v=22';
+import { FUNCIONES, TEXTOS, hoy } from './datos.js?v=23';
+import { sonido } from './sonido.js?v=23';
 
 const TXT = {
   es: { funciones: 'FUNCIONES', boton: 'Tu boleto', de: 'de', ayuda: 'Un sello por cada función: escucha su avance en la sala y sella tu boleto.',
@@ -24,7 +24,8 @@ function guardar(b) { try { localStorage.setItem('cinema.boleto', JSON.stringify
 
 // Sellos del boleto guardado: { slug: 'AAAA-MM-DD' }.
 export function sellos() { return leer()?.sellos || {}; }
-const dorado = (f, fecha) => !!f.enciende && fecha === f.enciende;
+// Dorado: sellado el día que se enciende la función (o hasta `doradoHasta`, si lo tiene).
+const dorado = (f, fecha) => !!f.enciende && fecha >= f.enciende && fecha <= (f.doradoHasta || f.enciende);
 export function cuenta() { return Object.keys(sellos()).filter(s => ORDEN.some(f => f.slug === s)).length; }
 
 export const tieneSello = f => !!sellos()[f.slug];
