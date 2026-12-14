@@ -1,5 +1,6 @@
 // CINEMA — sellos del boleto: uno por función al escuchar su avance; el reverso del boleto y el aviso del sello.
-import { FUNCIONES, TEXTOS, hoy } from './datos.js?v=20';
+import { FUNCIONES, TEXTOS, hoy } from './datos.js?v=21';
+import { sonido } from './sonido.js?v=21';
 
 const TXT = {
   es: { funciones: 'FUNCIONES', boton: 'Tu boleto', de: 'de', ayuda: 'Un sello por cada función: escucha su avance en la sala y sella tu boleto.',
@@ -192,7 +193,7 @@ export function montarSellar(caja, f, audio, lang) {
     caja.innerHTML = `<button type="button" class="boton-sellar" ${listo ? '' : 'disabled'}>
         <span class="marca">${marcaSvg(f.sala, p, false)}</span>
         <span class="texto"><b>${t.sellar}</b><small>${listo ? t.listo : t.escucha}</small></span></button>`;
-    if (listo) caja.querySelector('button').addEventListener('click', () => { caja.classList.add('estampando'); setTimeout(() => { sellar(f, lang); pintar(); }, 260); });
+    if (listo) caja.querySelector('button').addEventListener('click', () => estampar(caja, f, lang, pintar));
   };
   audio.addEventListener('timeupdate', () => {
     const c = audio.currentTime;
@@ -203,6 +204,17 @@ export function montarSellar(caja, f, audio, lang) {
   audio.addEventListener('seeking', () => { previo = null; });
   document.addEventListener('cinema:sello', () => { if (caja.isConnected) pintar(); });
   pintar();
+}
+// Estampa el sello como el del idioma en la entrada: suena, baja sobre el papel y el papel acusa el golpe.
+function estampar(caja, f, lang, pintar) {
+  sonido.iniciar(); sonido.tocarCuandoListo('sello', { gain: 0.9 });
+  sellar(f, lang); pintar();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const m = caja.querySelector('.marca');
+  m?.animate([{ transform: 'rotate(-10deg) scale(1.6)', opacity: 0 }, { transform: 'rotate(-10deg) scale(1)', opacity: 1 }],
+    { duration: 220, easing: 'cubic-bezier(.5, 0, 1, 1)' }).finished.then(() => {
+    caja.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(2px)' }, { transform: 'translateY(0)' }], { duration: 160, easing: 'ease-out' });
+  }).catch(() => {});
 }
 const clases = (el, m) => Object.entries(m).forEach(([k, v]) => el.classList.toggle(k, v));
 // Sello de la sala: anillo punteado que se completa con lo escuchado (p de 0 a 1); `hecho` = estampado.

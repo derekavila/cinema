@@ -1,8 +1,8 @@
 // CINEMA — vistas (estrenos, cartelera completa, sala), entrada y efectos.
-import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, estado, encendida, hoy } from './datos.js?v=20';
-import { sonido } from './sonido.js?v=20';
-import { montarEntrada } from './boleto.js?v=20';
-import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello } from './sellos.js?v=20';
+import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, estado, encendida, hoy } from './datos.js?v=21';
+import { sonido } from './sonido.js?v=21';
+import { montarEntrada } from './boleto.js?v=21';
+import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello } from './sellos.js?v=21';
 
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista'), pie = $('#pie'), barra = $('.barra');
