@@ -1,6 +1,7 @@
 // CINEMA — sellos del boleto: uno por función al escuchar su avance; el reverso del boleto y el aviso del sello.
 import { FUNCIONES, TEXTOS, hoy } from './datos.js?v=23';
 import { sonido } from './sonido.js?v=23';
+import { evento } from './metricas.js?v=1';
 
 const TXT = {
   es: { funciones: 'FUNCIONES', boton: 'Tu boleto', de: 'de', ayuda: 'Un sello por cada función: escucha su avance en la sala y sella tu boleto.',
@@ -38,6 +39,8 @@ export function sellar(f, lang, { aviso = true } = {}) {
   b.sellos = b.sellos || {};
   if (b.sellos[f.slug]) return false;
   b.sellos[f.slug] = iso(hoy()); guardar(b);
+  const oro = dorado(f, b.sellos[f.slug]);
+  evento(`sello-${f.slug}${oro ? '-oro' : ''}`, `Selló ${f.titulo}${oro ? ' (dorado)' : ''}`);
   if (aviso) avisar(f, b.sellos[f.slug], lang);
   document.dispatchEvent(new CustomEvent('cinema:sello'));
   return true;

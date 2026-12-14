@@ -1,6 +1,7 @@
 // CINEMA — vistas (estrenos, cartelera completa, sala), entrada y efectos.
 import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, estado, encendida, hoy } from './datos.js?v=23';
 import { sonido } from './sonido.js?v=23';
+import { vista as contarVista, evento } from './metricas.js?v=1';
 import { montarEntrada } from './boleto.js?v=23';
 import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello } from './sellos.js?v=23';
 
@@ -343,6 +344,7 @@ function reproductor(f) {
       contando = true; await colaDePelicula(cola); contando = false; sessionStorage.setItem('cinema.cola', '1');
     }
     sonido.pararProyector(0.3);
+    if (!audio.dataset.contado) { audio.dataset.contado = '1'; evento(`avance-${f.slug}`, `Escuchó el avance de ${f.titulo}`); }
     audio.play().then(() => icono(true)).catch(() => icono(false));
   });
   addEventListener('hashchange', () => audio.pause(), { once: true });
@@ -454,6 +456,15 @@ $('.mi-boleto', barra).addEventListener('click', () => abrirBoleto(lang));
 document.addEventListener('cinema:sello', pintarBoleto);
 $('.sonido', barra).addEventListener('click', () => { sonido.iniciar(); sonido.activar(!sonido.activo); pintarSonido(); });
 addEventListener('hashchange', pintar);
+addEventListener('hashchange', contarVista);
+contarVista();
+// Salidas a tiendas y redes: un evento por enlace externo.
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="http"]'); if (!a) return;
+  const donde = location.hash.startsWith('#/sala/') ? location.hash.slice(7) : 'pie';
+  const nombre = a.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'enlace';
+  evento(`salida-${donde}-${nombre}`, `${a.textContent.trim()} (${donde})`);
+});
 // Quien vuelve no pasa por taquilla; el sonido se prepara con su primer toque.
 addEventListener('pointerdown', () => sonido.iniciar(), { once: true });
 
@@ -497,6 +508,7 @@ if (!boleto) {
   const numero = String(Math.floor(1 + Math.random() * 9998)).padStart(4, '0');
   montarEntrada(e, { numero, alEntrar: l => {
     lang = l; boleto = { lang: l, numero, fecha: new Date().toISOString().slice(0, 10) };
+    evento(`taquilla-${l}`, `Rasgó el boleto (${l})`);
     localStorage.setItem('cinema.boleto', JSON.stringify(boleto));
     // Las letras de la marquesina de la taquilla se convierten en el logo de la portada.
     const letras = [...e.querySelectorAll('.marquesina-e span')], rM = letras.length ? caja(letras) : null;
