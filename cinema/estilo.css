@@ -446,3 +446,5 @@ a.cartel { cursor: pointer; }
 .globo-boleto.vista { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .barra .mi-boleto.llega { animation: none; } }
 
+/* Sello que se estampa en el boleto abierto */
+.reverso .sello-f { transform-box: fill-box; transform-origin: center; }

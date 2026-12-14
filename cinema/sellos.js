@@ -1,6 +1,6 @@
 // CINEMA — sellos del boleto: uno por función al escuchar su avance; el reverso del boleto y el aviso del sello.
-import { FUNCIONES, TEXTOS, hoy } from './datos.js?v=21';
-import { sonido } from './sonido.js?v=21';
+import { FUNCIONES, TEXTOS, hoy } from './datos.js?v=22';
+import { sonido } from './sonido.js?v=22';
 
 const TXT = {
   es: { funciones: 'FUNCIONES', boton: 'Tu boleto', de: 'de', ayuda: 'Un sello por cada función: escucha su avance en la sala y sella tu boleto.',
@@ -32,12 +32,12 @@ export const doradoHoy = f => dorado(f, iso(hoy()));
 export const dorada = (f, fecha) => dorado(f, fecha);
 
 // Pone el sello de la función si todavía no lo tiene. Devuelve true si es nuevo.
-export function sellar(f, lang) {
+export function sellar(f, lang, { aviso = true } = {}) {
   const b = leer(); if (!b) return false;
   b.sellos = b.sellos || {};
   if (b.sellos[f.slug]) return false;
   b.sellos[f.slug] = iso(hoy()); guardar(b);
-  avisar(f, b.sellos[f.slug], lang);
+  if (aviso) avisar(f, b.sellos[f.slug], lang);
   document.dispatchEvent(new CustomEvent('cinema:sello'));
   return true;
 }
@@ -88,7 +88,7 @@ export function svgReverso(b, lang, caja = '-12 -12 324 494') {
   const E = 100, EX = (BW - E) / 2, EY = 30;
   const lista = ORDEN.map((f, i) => {
     const cx = 45 + 70 * (i % 4), cy = 222 + 74 * Math.floor(i / 4), fecha = s[f.slug];
-    return fecha ? sello(cx, cy, f.sala, fecha, dorado(f, fecha), ((i * 37) % 21) - 10) : vacio(cx, cy, f.sala);
+    return fecha ? `<g class="sello-f" data-f="${f.slug}">${sello(cx, cy, f.sala, fecha, dorado(f, fecha), ((i * 37) % 21) - 10)}</g>` : vacio(cx, cy, f.sala);
   }).join('');
   const completo = ORDEN.every(f => s[f.slug]), perfecto = completo && ORDEN.every(f => dorado(f, s[f.slug]));
   const [a, m, d] = (b?.fecha || iso(hoy())).split('-');
@@ -133,7 +133,7 @@ export function svgFrente(b, lang) {
 }
 
 // ---------- Ventana del boleto ----------
-export function abrirBoleto(lang) {
+export function abrirBoleto(lang, estampa = null) {
   const t = TXT[lang] || TXT.es, b = leer(); if (!b) return;
   const s = b.sellos || {}, n = ORDEN.filter(f => s[f.slug]).length;
   const completo = n === 12;
@@ -155,6 +155,23 @@ export function abrirBoleto(lang) {
   document.body.appendChild(capa);
   requestAnimationFrame(() => capa.classList.add('vista'));
   capa.querySelector('.cerrar').focus();
+  if (estampa) estamparEnBoleto(capa, estampa);
+}
+
+// El sello de la función cae sobre su lugar del boleto ya abierto, como el del idioma en la taquilla.
+function estamparEnBoleto(capa, f) {
+  const g = capa.querySelector(`.sello-f[data-f="${f.slug}"]`); if (!g) return;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  g.style.opacity = 0;
+  setTimeout(() => {
+    sonido.tocarCuandoListo('sello', { gain: 0.9 });
+    if (quieto) { g.style.opacity = ''; return; }
+    g.animate([{ transform: 'scale(1.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
+      { duration: 220, easing: 'cubic-bezier(.5, 0, 1, 1)' }).finished.then(() => {
+      g.style.opacity = '';
+      capa.querySelector('.volteo')?.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(2px)' }, { transform: 'translateY(0)' }], { duration: 160, easing: 'ease-out' });
+    }).catch(() => { g.style.opacity = ''; });
+  }, quieto ? 150 : 520);
 }
 
 // ---------- Aviso al ganar un sello ----------
@@ -205,16 +222,11 @@ export function montarSellar(caja, f, audio, lang) {
   document.addEventListener('cinema:sello', () => { if (caja.isConnected) pintar(); });
   pintar();
 }
-// Estampa el sello como el del idioma en la entrada: suena, baja sobre el papel y el papel acusa el golpe.
+// Sellar: se guarda el sello y se abre el boleto para estamparlo en su lugar.
 function estampar(caja, f, lang, pintar) {
-  sonido.iniciar(); sonido.tocarCuandoListo('sello', { gain: 0.9 });
-  sellar(f, lang); pintar();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const m = caja.querySelector('.marca');
-  m?.animate([{ transform: 'rotate(-10deg) scale(1.6)', opacity: 0 }, { transform: 'rotate(-10deg) scale(1)', opacity: 1 }],
-    { duration: 220, easing: 'cubic-bezier(.5, 0, 1, 1)' }).finished.then(() => {
-    caja.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(2px)' }, { transform: 'translateY(0)' }], { duration: 160, easing: 'ease-out' });
-  }).catch(() => {});
+  sonido.iniciar();
+  sellar(f, lang, { aviso: false }); pintar();
+  abrirBoleto(lang, f);
 }
 const clases = (el, m) => Object.entries(m).forEach(([k, v]) => el.classList.toggle(k, v));
 // Sello de la sala: anillo punteado que se completa con lo escuchado (p de 0 a 1); `hecho` = estampado.
