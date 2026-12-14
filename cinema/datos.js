@@ -34,7 +34,10 @@ export const FUNCIONES = [
     avance: 'avances/sherpa.mp3',
     // Antes del estreno, el pre-guardado; después, las tiendas.
     preguardado: 'https://distrokid.com/hyperfollow/derekavilapatterson/sherpa',
-    enlaces: {},
+    enlaces: {
+      Spotify: 'https://open.spotify.com/album/7KgdHkaNiMErSyeFxEF76u',
+      'Apple Music': 'https://music.apple.com/album/sherpa/6843823561',
+    },
   },
   { n: 5, sala: 'V', slug: 'the-maker', titulo: 'The Maker', fecha: '2026-12-28', enciende: '2026-12-17', proxima: true, duracion: 181, sinopsis: { es: 'Un taller siempre iluminado.', en: 'A workshop where the light never goes out.' } },
   { n: 6, sala: 'VI', slug: 'late-harvest', titulo: 'Late Harvest', fecha: '2026-12-28', enciende: '2026-12-18', asoma: true, duracion: 331, sinopsis: { es: 'Una aldea, una noche, un silencio.', en: 'One village, one night, one silence.' } },

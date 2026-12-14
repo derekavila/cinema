@@ -1,7 +1,7 @@
 // La entrada: taquilla, sello del idioma y rasgado del talón (afinado en sitio/pruebas/boleto).
-import { sonido } from './sonido.js?v=18';
-import { TEXTOS } from './datos.js?v=18';
-import { svgReverso } from './sellos.js?v=18';
+import { sonido } from './sonido.js?v=19';
+import { TEXTOS } from './datos.js?v=19';
+import { svgReverso } from './sellos.js?v=19';
 
 const W = 300, H = 640, PY = 470;   // boleto vertical: el talón empieza en PY
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
