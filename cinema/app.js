@@ -1,7 +1,7 @@
 // CINEMA — vistas (estrenos, cartelera completa, sala), entrada y efectos.
 import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, estado, encendida, hoy } from './datos.js?v=23';
 import { sonido } from './sonido.js?v=23';
-import { vista as contarVista, evento } from './metricas.js?v=1';
+import { vista as contarVista, evento } from './metricas.js?v=2';
 import { montarEntrada } from './boleto.js?v=23';
 import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello } from './sellos.js?v=23';
 
@@ -44,6 +44,13 @@ function escalon(f) {
   const faltan = Math.round((dia(f.enciende) - h0) / 864e5);
   return faltan <= 1 ? 'manana' : faltan === 2 ? 'titulo' : faltan === 3 ? 'asoma' : 'lejana';
 }
+
+// Dirección de una sala: por su nombre cuando el título ya se ve; antes, por su número (#/sala/viii).
+const tituloVisible = f => { const p = escalon(f); return p ? p === 'titulo' || p === 'manana' || p === 'hoy' : conSala(f) || visible(f) !== 'sombra'; };
+const ruta = f => `#/sala/${tituloVisible(f) ? f.slug : f.sala.toLowerCase()}`;
+const porClave = clave => FUNCIONES.find(x => x.slug === clave || x.sala.toLowerCase() === clave);
+// Nombre de la sala en la dirección actual (para métricas), sea cual sea la forma en que se abrió.
+const salaActual = () => { const h = location.hash.replace(/^#\/?/, ''); if (!h.startsWith('sala/')) return null; const f = porClave(h.slice(5)); return f ? f.slug : h.slice(5); };
 
 // Banda diagonal «ESTRENO» en el cartel de la pieza cuyo avance se estrena hoy.
 const hoyISO = () => { const h = hoy(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`; };
@@ -103,7 +110,7 @@ function cartelEscalon(f, paso, t) {
   const esHoy = f.enciende === hoyISO();
   const cuando = paso === 'manana' || (paso === 'hoy' && esHoy) ? `<span class="fecha">${paso === 'hoy' ? t.hoyTxt : t.manana}</span>` : `<span>${d} · ${m}</span>`;
   const conTitulo = paso === 'titulo' || paso === 'manana' || paso === 'hoy';
-  return `<a class="cartel ${clase} escalon-${paso}" href="#/sala/${f.slug}" aria-label="${esc(`${t.sala} ${f.sala}${conTitulo ? ' · ' + f.titulo : ''}`)}">
+  return `<a class="cartel ${clase} escalon-${paso}" href="${ruta(f)}" aria-label="${esc(`${t.sala} ${f.sala}${conTitulo ? ' · ' + f.titulo : ''}`)}">
     <div class="arte"><img src="${img(f)}" alt="" loading="lazy" decoding="async"></div><div class="sombra"></div>${MARCO}
     <span class="sala">${f.sala}</span>${banda(f, t)}
     ${conTitulo ? `<h3 class="titulo${f.titulo.length > 14 ? ' largo' : ''}">${esc(f.titulo)}</h3>` : ''}
@@ -227,9 +234,9 @@ function vistaCartelera() {
   requestAnimationFrame(() => { if (getComputedStyle(rej).display === 'flex') { const el = items[ini]; rej.scrollLeft = el.offsetLeft - (rej.clientWidth - el.offsetWidth) / 2; } actualizar(); });
 }
 
-function vistaSala(slug) {
-  const f = FUNCIONES.find(x => x.slug === slug && conSala(x));
-  if (!f) { const e = FUNCIONES.find(x => x.slug === slug && escalon(x)); if (e) { vistaEspera(e, escalon(e)); return; } location.hash = '#/cartelera'; return; }
+function vistaSala(clave) {
+  const x = porClave(clave), f = x && conSala(x) ? x : null;
+  if (!f) { if (x && escalon(x)) { vistaEspera(x, escalon(x)); return; } location.hash = '#/cartelera'; return; }
   const t = T(), v = estado(f);
   barraPara({ volver: { href: '#/cartelera', texto: t.volverCartelera }, centro: `${t.sala} ${f.sala}` });
   const i = FUNCIONES.indexOf(f), ant = FUNCIONES[i - 1], sig = FUNCIONES[i + 1];
@@ -273,7 +280,7 @@ function navTexto(x, t) {
 function navSala(x, lado, t) {
   if (!x) return '<span></span>';
   const va = conSala(x) || !!escalon(x), txt = navTexto(x, t);
-  return `<${va ? `a href="#/sala/${x.slug}"` : 'span class="apagada"'} class="${lado}">${lado === 'izq' ? '← ' : ''}${t.sala.charAt(0) + t.sala.slice(1).toLowerCase()} ${x.sala}${lado === 'der' ? ' →' : ''}<small>${txt.charAt(0).toUpperCase() + txt.slice(1)}</small></${va ? 'a' : 'span'}>`;
+  return `<${va ? `a href="${ruta(x)}"` : 'span class="apagada"'} class="${lado}">${lado === 'izq' ? '← ' : ''}${t.sala.charAt(0) + t.sala.slice(1).toLowerCase()} ${x.sala}${lado === 'der' ? ' →' : ''}<small>${txt.charAt(0).toUpperCase() + txt.slice(1)}</small></${va ? 'a' : 'span'}>`;
 }
 
 // Sala en espera: la pantalla apagada con lo que el cartel ya reveló, la fecha de su avance y el sello vacío.
@@ -456,12 +463,13 @@ $('.mi-boleto', barra).addEventListener('click', () => abrirBoleto(lang));
 document.addEventListener('cinema:sello', pintarBoleto);
 $('.sonido', barra).addEventListener('click', () => { sonido.iniciar(); sonido.activar(!sonido.activo); pintarSonido(); });
 addEventListener('hashchange', pintar);
-addEventListener('hashchange', contarVista);
-contarVista();
+const contar = () => { const s = salaActual(); contarVista(s ? `sala/${s}` : undefined); };
+addEventListener('hashchange', contar);
+contar();
 // Salidas a tiendas y redes: un evento por enlace externo.
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="http"]'); if (!a) return;
-  const donde = location.hash.startsWith('#/sala/') ? location.hash.slice(7) : 'pie';
+  const donde = salaActual() || 'pie';
   const nombre = a.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'enlace';
   evento(`salida-${donde}-${nombre}`, `${a.textContent.trim()} (${donde})`);
 });

@@ -11,8 +11,8 @@ function enviar(datos, intentos = 40) {
 }
 
 // Una visita por pantalla: /cinema, /cinema/cartelera, /cinema/sala/<slug>.
-export function vista() {
-  const h = location.hash.replace(/^#\/?/, '');
+export function vista(ruta) {
+  const h = ruta ?? location.hash.replace(/^#\/?/, '');
   const datos = { path: '/cinema' + (h ? '/' + h : ''), title: document.title };
   if (primera) { datos.referrer = ref || document.referrer; primera = false; }
   enviar(datos);
