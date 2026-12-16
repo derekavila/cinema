@@ -8,12 +8,16 @@ const TXT = {
     lugar: 'Tu boleto vive en este navegador: vuelve siempre desde aquí.', cerrar: 'Cerrar', sello: 'Sello',
     sellar: 'Sellar mi boleto', escucha: 'Escucha el avance para ganar su sello', listo: 'Tu sello está listo',
     sellado: 'Sellado', verBoleto: 'Ver mi boleto', voltear: 'Toca el boleto para voltearlo',
-    completo: 'Boleto completo.' },
+    completo: 'Boleto completo.',
+    premio: 'Mándame una captura por mensaje del 27 al 31 de diciembre y recibe una sorpresa.',
+    premioOro: 'Los 12 sellos dorados: mándame una captura por mensaje del 27 al 31 de diciembre y recibe un premio especial.' },
   en: { funciones: 'SCREENINGS', boton: 'Your ticket', de: 'of', ayuda: 'One stamp per screening: listen to its preview in the theater and stamp your ticket.',
     lugar: 'Your ticket lives in this browser: always come back from here.', cerrar: 'Close', sello: 'Stamp',
     sellar: 'Stamp my ticket', escucha: 'Listen to the preview to earn its stamp', listo: 'Your stamp is ready',
     sellado: 'Stamped', verBoleto: 'See my ticket', voltear: 'Tap the ticket to flip it',
-    completo: 'Ticket complete.' },
+    completo: 'Ticket complete.',
+    premio: 'Send me a screenshot by DM between December 27 and 31 and get a surprise.',
+    premioOro: 'All 12 gold stamps: send me a screenshot by DM between December 27 and 31 and get a special prize.' },
 };
 
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -140,7 +144,7 @@ export function svgFrente(b, lang) {
 export function abrirBoleto(lang, estampa = null) {
   const t = TXT[lang] || TXT.es, b = leer(); if (!b) return;
   const s = b.sellos || {}, n = ORDEN.filter(f => s[f.slug]).length;
-  const completo = n === 12;
+  const completo = n === 12, perfecto = completo && ORDEN.every(f => dorado(f, s[f.slug]));
   const capa = document.createElement('div'); capa.className = 'boleto-capa';
   capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', t.boton);
   capa.innerHTML = `<div class="boleto-ventana">
@@ -148,7 +152,7 @@ export function abrirBoleto(lang, estampa = null) {
       <button type="button" class="volteo" aria-label="${t.voltear}"><span class="cara dorso">${svgReverso(b, lang)}</span><span class="cara frente">${svgFrente(b, lang)}</span></button>
       <p class="voltear-pista">${t.voltear}</p>
       <p class="cuenta">${completo ? t.completo : `${n} ${t.de} 12`}</p>
-      <p class="ayuda italica">${t.ayuda}</p>
+      <p class="ayuda italica">${completo ? (perfecto ? t.premioOro : t.premio) : t.ayuda}</p>
       <p class="lugar">${t.lugar}</p>
     </div>`;
   const cerrar = () => { capa.classList.remove('vista'); setTimeout(() => capa.remove(), 300); removeEventListener('keydown', tecla); };
