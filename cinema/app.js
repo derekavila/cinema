@@ -30,6 +30,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const conSala = f => !!f.avance && (!f.enciende || encendida(f));
 const visible = f => (conSala(f) || encendida(f) ? 'estreno' : estado(f));   // con sala o ya encendida, iluminada
 // Funciones encendidas, en el orden en que se encendieron; la última es la del día.
+// Línea bajo el título: el tagline o, si no tiene, la sinopsis.
+const lema = f => (f.tagline || f.sinopsis)?.[lang] || '';
 const encendidas = () => FUNCIONES.filter(f => conSala(f) || encendida(f)).sort((a, b) => (a.enciende || a.fecha || '').localeCompare(b.enciende || b.fecha || ''));
 
 // Escalón de una función que todavía no se enciende, contando los días que le faltan (desde el anuncio):
@@ -96,7 +98,7 @@ function cartel(f) {
     ${v !== 'estreno' ? '<div class="sombra"></div>' : ''}${MARCO}
     <span class="sala">${f.sala}</span>${conSala(f) ? marcaCartel(f) : ''}${banda(f, t)}
     ${v !== 'sombra' ? `<h3 class="titulo${f.titulo.length > 14 ? ' largo' : ''}">${esc(f.titulo)}</h3>` : ''}
-    ${v === 'estreno' && f.tagline ? `<p class="tagline">${esc(f.tagline[lang])}</p>` : ''}${datos}`;
+    ${v === 'estreno' && lema(f) ? `<p class="tagline">${esc(lema(f))}</p>` : ''}${datos}`;
   const etiqueta = `${t.sala} ${f.sala}${v !== 'sombra' ? ' · ' + f.titulo : ''}`;
   return conSala(f)
     ? `<a class="cartel ${clase}" href="#/sala/${f.slug}" aria-label="${esc(etiqueta)}">${dentro}</a>`
@@ -193,12 +195,12 @@ function polvoPantalla(canvas, nivel) {
 // ---------- Vistas ----------
 function vistaEstrenos(encender) {
   const t = T();
-  // Antes del adviento: próxima, Sherpa, próxima. Durante: la anterior, la del día y la que sigue.
+  // Con una sola encendida: próxima, la encendida, próxima. Después: la anterior, la del día (principal) y la que sigue.
   const luz = encendidas(), dia = luz[luz.length - 1];
   const prox = FUNCIONES.filter(f => !luz.includes(f) && estado(f) === 'proxima').sort((a, b) => (a.enciende || '9').localeCompare(b.enciende || '9'));
-  const fila = (dia && dia.enciende && !conSala(dia)
-    ? [luz.length > 1 && { f: luz[luz.length - 2] }, { f: dia, principal: true }, prox[0] && { f: prox[0] }]
-    : [prox[0] && { f: prox[0] }, ...luz.map(f => ({ f, principal: true })), prox[1] && { f: prox[1] }]).filter(Boolean);
+  const fila = (luz.length > 1
+    ? [{ f: luz[luz.length - 2] }, { f: dia, principal: true }, prox[0] && { f: prox[0] }]
+    : [prox[0] && { f: prox[0] }, dia && { f: dia, principal: true }, prox[1] && { f: prox[1] }]).filter(Boolean);
   barraPara({ volver: null, centro: '' });
   vista.innerHTML = marquesina(encender) + `
     <section class="estrenos">
@@ -250,10 +252,10 @@ function vistaSala(clave) {
     <div class="sueno"><img src="${img(f)}" alt=""></div>
     <div class="escenario" data-aparece>
       <div class="pantalla"><img class="arte-p" src="img/sala-${String(f.n).padStart(2, '0')}-${f.slug}.jpg${VI}" alt="" onerror="this.onerror=null;this.src='${img(f)}';this.classList.add('completa')"><canvas class="polvo-p" aria-hidden="true"></canvas><div class="vineta-p"></div>
-        <h2 class="titulo-p">${esc(f.titulo)}</h2>${f.tagline ? `<p class="tagline-p">${esc(f.tagline[lang])}</p>` : ''}
+        <h2 class="titulo-p">${esc(f.titulo)}</h2>${lema(f) ? `<p class="tagline-p">${esc(lema(f))}</p>` : ''}
         <canvas class="cola" aria-hidden="true"></canvas></div>
     </div>
-    <div class="bajo-pantalla" data-aparece><h1>${esc(f.titulo)}</h1>${f.tagline ? `<p>${esc(f.tagline[lang])}</p>` : ''}</div>
+    <div class="bajo-pantalla" data-aparece><h1>${esc(f.titulo)}</h1>${lema(f) ? `<p>${esc(lema(f))}</p>` : ''}</div>
     <div class="reproductor" data-aparece style="--i:1">
       <button class="boton" type="button" aria-label="${t.reproducir}"><svg viewBox="0 0 16 18"><path d="M1 1L15 9L1 17Z" fill="#F2EEE6"/></svg></button>
       <div class="pista" role="slider" aria-label="${t.avance}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i></div>
