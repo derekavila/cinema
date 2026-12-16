@@ -448,3 +448,6 @@ a.cartel { cursor: pointer; }
 
 /* Sello que se estampa en el boleto abierto */
 .reverso .sello-f { transform-box: fill-box; transform-origin: center; }
+.reverso .estampa { transform-box: fill-box; transform-origin: center; }
+.boleto-ventana .cuenta, .boleto-ventana .ayuda { transition: opacity .5s ease; }
+.boleto-ventana .oculto { opacity: 0; }

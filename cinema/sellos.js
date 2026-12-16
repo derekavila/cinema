@@ -1,5 +1,5 @@
 // CINEMA — sellos del boleto: uno por función al escuchar su avance; el reverso del boleto y el aviso del sello.
-import { FUNCIONES, TEXTOS, hoy } from './datos.js?v=23';
+import { FUNCIONES, TEXTOS, hoy } from './datos.js?v=24';
 import { sonido } from './sonido.js?v=23';
 import { evento } from './metricas.js?v=1';
 
@@ -100,9 +100,10 @@ export function svgReverso(b, lang, caja = '-12 -12 324 494') {
   }).join('');
   const completo = ORDEN.every(f => s[f.slug]), perfecto = completo && ORDEN.every(f => dorado(f, s[f.slug]));
   const [a, m, d] = (b?.fecha || iso(hoy())).split('-');
-  const estampa = !completo ? '' : `<g filter="url(#rSombra)">
+  const estampa = !completo ? '' : `<g class="estampa" filter="url(#rSombra)">
       <rect x="${EX}" y="${EY}" width="${E}" height="${E}" fill="${perfecto ? 'url(#rOro)' : '#F2EEE6'}"/>
-      <image href="img/sticker-cinema.jpg" x="${EX + 4}" y="${EY + 4}" width="${E - 8}" height="${E - 8}" preserveAspectRatio="xMidYMid slice"/></g>`;
+      <image href="img/sticker-cinema.jpg" x="${EX + 4}" y="${EY + 4}" width="${E - 8}" height="${E - 8}" preserveAspectRatio="xMidYMid slice"/>
+      ${perfecto ? `<rect class="brillo" x="${EX + 1}" y="${EY + 1}" width="${E - 2}" height="${E - 2}" fill="none" stroke="#FFF8E2" stroke-width="2.5" pathLength="100" stroke-dasharray="22 78" opacity="0"/>` : ''}</g>`;
   return `<svg class="reverso" viewBox="${caja}" role="img" aria-label="${t.funciones}: ${Object.keys(s).length} ${t.de} 12">
   <defs>${papel('rv', numero)}
     <filter id="rSombra" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".3"/></filter>
@@ -145,14 +146,15 @@ export function abrirBoleto(lang, estampa = null) {
   const t = TXT[lang] || TXT.es, b = leer(); if (!b) return;
   const s = b.sellos || {}, n = ORDEN.filter(f => s[f.slug]).length;
   const completo = n === 12, perfecto = completo && ORDEN.every(f => dorado(f, s[f.slug]));
+  const recien = completo && !!estampa;
   const capa = document.createElement('div'); capa.className = 'boleto-capa';
   capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', t.boton);
   capa.innerHTML = `<div class="boleto-ventana">
       <button class="cerrar" type="button" aria-label="${t.cerrar}">×</button>
       <button type="button" class="volteo" aria-label="${t.voltear}"><span class="cara dorso">${svgReverso(b, lang)}</span><span class="cara frente">${svgFrente(b, lang)}</span></button>
       <p class="voltear-pista">${t.voltear}</p>
-      <p class="cuenta">${completo ? t.completo : `${n} ${t.de} 12`}</p>
-      <p class="ayuda italica">${completo ? (perfecto ? t.premioOro : t.premio) : t.ayuda}</p>
+      <p class="cuenta${recien ? ' oculto' : ''}">${completo ? t.completo : `${n} ${t.de} 12`}</p>
+      <p class="ayuda italica${recien ? ' oculto' : ''}">${completo ? (perfecto ? t.premioOro : t.premio) : t.ayuda}</p>
       <p class="lugar">${t.lugar}</p>
     </div>`;
   const cerrar = () => { capa.classList.remove('vista'); setTimeout(() => capa.remove(), 300); removeEventListener('keydown', tecla); };
@@ -163,23 +165,47 @@ export function abrirBoleto(lang, estampa = null) {
   document.body.appendChild(capa);
   requestAnimationFrame(() => capa.classList.add('vista'));
   capa.querySelector('.cerrar').focus();
-  if (estampa) estamparEnBoleto(capa, estampa);
+  if (estampa) estamparEnBoleto(capa, estampa, recien);
 }
 
 // El sello de la función cae sobre su lugar del boleto ya abierto, como el del idioma en la taquilla.
-function estamparEnBoleto(capa, f) {
+function estamparEnBoleto(capa, f, recien = false) {
   const g = capa.querySelector(`.sello-f[data-f="${f.slug}"]`); if (!g) return;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const est = recien ? capa.querySelector('.estampa') : null;
+  if (est) est.style.opacity = 0;
+  const alFinal = () => { if (est) pegarEstampa(capa, est, quieto); };
   g.style.opacity = 0;
   setTimeout(() => {
     sonido.tocarCuandoListo('sello', { gain: 0.9 });
-    if (quieto) { g.style.opacity = ''; return; }
+    if (quieto) { g.style.opacity = ''; alFinal(); return; }
     g.animate([{ transform: 'scale(1.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
       { duration: 220, easing: 'cubic-bezier(.5, 0, 1, 1)' }).finished.then(() => {
       g.style.opacity = '';
       capa.querySelector('.volteo')?.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(2px)' }, { transform: 'translateY(0)' }], { duration: 160, easing: 'ease-out' });
-    }).catch(() => { g.style.opacity = ''; });
+      alFinal();
+    }).catch(() => { g.style.opacity = ''; alFinal(); });
   }, quieto ? 150 : 520);
+}
+
+// Boleto recién completo: la estampa de CINEMA se pega en su cuadro, el marco dorado brilla y aparece el aviso.
+function pegarEstampa(capa, est, quieto) {
+  const avisos = () => capa.querySelectorAll('.cuenta.oculto, .ayuda.oculto').forEach(p => p.classList.remove('oculto'));
+  if (quieto) { est.style.opacity = ''; setTimeout(avisos, 300); return; }
+  setTimeout(() => {
+    est.style.opacity = '';
+    est.animate([
+      { transform: 'translate(-6px, -40px) rotate(-14deg) scale(1.25)', opacity: 0 },
+      { transform: 'translate(0, 3px) rotate(2deg) scale(.98)', opacity: 1, offset: .7 },
+      { transform: 'none', opacity: 1 }],
+      { duration: 620, easing: 'cubic-bezier(.2, .7, .3, 1)' }).finished.then(() => {
+      sonido.tocarCuandoListo('sello', { gain: 0.5 });
+      const brillo = est.querySelector('.brillo');
+      brillo?.animate([{ strokeDashoffset: 100, opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .8 }, { strokeDashoffset: 0, opacity: 0 }],
+        { duration: 1100, easing: 'ease-in-out' });
+      setTimeout(avisos, brillo ? 700 : 300);
+    }).catch(() => { est.style.opacity = ''; avisos(); });
+  }, 700);
 }
 
 // ---------- Aviso al ganar un sello ----------
