@@ -348,8 +348,9 @@ function reproductor(f) {
     if (contando) return;
     if (!audio.paused && !contando) { audio.pause(); icono(false); return; }
     if (!sessionStorage.getItem('cinema.cola') && !quieto()) {
-      // Safari solo deja sonar lo que arranca en el mismo toque: se destraba en silencio y se pausa.
-      audio.muted = true; audio.play().then(() => { audio.pause(); audio.currentTime = 0; audio.muted = !sonido.activo; }).catch(() => { audio.muted = !sonido.activo; });
+      // Safari solo deja sonar lo que arranca en un toque: load() dentro del toque destraba el avance para que suene
+      // después de la cola, sin reproducir nada ni dejar una promesa pendiente que lo pause al arrancar.
+      audio.load();
       contando = true; await colaDePelicula(cola); contando = false; sessionStorage.setItem('cinema.cola', '1');
     }
     sonido.pararProyector(0.3);
