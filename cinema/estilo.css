@@ -294,6 +294,7 @@ a.cartel { cursor: pointer; }
 .boleto-ventana .cerrar { position: absolute; top: -40px; right: 0; width: 36px; height: 36px; font-size: 26px; line-height: 1; color: var(--tinta-clara); opacity: .8; }
 .boleto-ventana .cuenta { margin: 18px 0 6px; font-size: 13px; letter-spacing: .18em; color: var(--oro-luz); }
 .boleto-ventana .ayuda { margin: 0 auto 8px; max-width: 46ch; font-size: 16px; color: var(--claro); opacity: .85; }
+.boleto-ventana .nota { margin: 0 auto 8px; max-width: 46ch; font-size: 13px; color: var(--oro-luz); }
 .boleto-ventana .lugar { margin: 0 auto; max-width: 46ch; font-size: 12px; color: var(--tinta-clara); opacity: .6; }
 .aviso-sello { position: fixed; left: 50%; bottom: 28px; z-index: 55; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 12px;
   transform: translate(-50%, 20px); opacity: 0; transition: opacity .4s ease, transform .4s ease; text-align: left;
@@ -332,6 +333,11 @@ a.cartel { cursor: pointer; }
 .sellar.sellado .marca { transform: rotate(-10deg); }
 .sellar.sellado .ver { justify-self: start; padding: 0; font-size: 12px; color: var(--tinta-clara); opacity: .75; text-decoration: underline; text-underline-offset: 3px; }
 .sellar.sellado .ver:hover { opacity: 1; color: var(--oro-luz); }
+.sellar.sellado { flex-wrap: wrap; }
+.sellar .compartir { flex-basis: 100%; max-width: 320px; display: grid; gap: 3px; justify-items: center; margin-top: 12px; padding: 9px 16px; border: 1px solid rgba(184, 154, 106, .55); border-radius: 3px; background: rgba(184, 154, 106, .08); color: var(--tinta-clara); }
+.sellar .compartir:hover { border-color: var(--oro-luz); background: rgba(232, 210, 154, .12); }
+.sellar .compartir b { font: 500 13px var(--jost); letter-spacing: .16em; text-transform: uppercase; color: var(--claro); }
+.sellar .compartir small { font-size: 12px; opacity: .7; }
 /* Marca del cartel */
 .marca-cartel { position: absolute; top: 5.5%; right: 7%; width: 13%; aspect-ratio: 1; z-index: 3; pointer-events: none; }
 .marca-cartel.pendiente { opacity: .8; }

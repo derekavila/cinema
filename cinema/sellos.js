@@ -7,14 +7,18 @@ const TXT = {
   es: { funciones: 'FUNCIONES', boton: 'Tu boleto', de: 'de', ayuda: 'Un sello por cada función: escucha su avance en la sala y sella tu boleto.',
     lugar: 'Tu boleto vive en este navegador: vuelve siempre desde aquí.', cerrar: 'Cerrar', sello: 'Sello',
     sellar: 'Sellar mi boleto', escucha: 'Escucha el avance para ganar su sello', listo: 'Tu sello está listo',
-    sellado: 'Sellado', verBoleto: 'Ver mi boleto', voltear: 'Toca el boleto para voltearlo',
+    sellado: 'Sellado', verBoleto: 'Ver mi boleto',
+    compartir: 'Comparte esta función', compartirOro: 'y tu sello se vuelve dorado', copiado: 'Enlace copiado: tu sello ya es dorado',
+    mensaje: t => `Escucha el avance de ${t} en CINEMA, el nuevo álbum de Derek Avila Patterson.`, voltear: 'Toca el boleto para voltearlo',
     completo: 'Boleto completo.',
     premio: 'Mándame una captura por mensaje del 27 al 31 de diciembre y recibe una sorpresa.',
     premioOro: 'Los 12 sellos dorados: mándame una captura por mensaje del 27 al 31 de diciembre y recibe un premio especial.' },
   en: { funciones: 'SCREENINGS', boton: 'Your ticket', de: 'of', ayuda: 'One stamp per screening: listen to its preview in the theater and stamp your ticket.',
     lugar: 'Your ticket lives in this browser: always come back from here.', cerrar: 'Close', sello: 'Stamp',
     sellar: 'Stamp my ticket', escucha: 'Listen to the preview to earn its stamp', listo: 'Your stamp is ready',
-    sellado: 'Stamped', verBoleto: 'See my ticket', voltear: 'Tap the ticket to flip it',
+    sellado: 'Stamped', verBoleto: 'See my ticket',
+    compartir: 'Share this screening', compartirOro: 'and your stamp turns gold', copiado: 'Link copied: your stamp is now gold',
+    mensaje: t => `Listen to the preview of ${t} on CINEMA, the new album by Derek Avila Patterson.`, voltear: 'Tap the ticket to flip it',
     completo: 'Ticket complete.',
     premio: 'Send me a screenshot by DM between December 27 and 31 and get a surprise.',
     premioOro: 'All 12 gold stamps: send me a screenshot by DM between December 27 and 31 and get a special prize.' },
@@ -31,6 +35,8 @@ function guardar(b) { try { localStorage.setItem('cinema.boleto', JSON.stringify
 export function sellos() { return leer()?.sellos || {}; }
 // Dorado: sellado el día que se enciende la función (o hasta `doradoHasta`, si lo tiene).
 const dorado = (f, fecha) => !!f.enciende && fecha >= f.enciende && fecha <= (f.doradoHasta || f.enciende);
+// Dorado del boleto: del día, o recuperado al compartir la función (`dorados`: { slug: 'AAAA-MM-DD' }). El sello conserva su fecha.
+const oroDe = (f, b) => { const fecha = b?.sellos?.[f.slug]; return !!fecha && (dorado(f, fecha) || !!b?.dorados?.[f.slug]); };
 export function cuenta() { return Object.keys(sellos()).filter(s => ORDEN.some(f => f.slug === s)).length; }
 
 export const tieneSello = f => !!sellos()[f.slug];
@@ -96,9 +102,9 @@ export function svgReverso(b, lang, caja = '-12 -12 324 494') {
   const E = 100, EX = (BW - E) / 2, EY = 30;
   const lista = ORDEN.map((f, i) => {
     const cx = 45 + 70 * (i % 4), cy = 222 + 74 * Math.floor(i / 4), fecha = s[f.slug];
-    return fecha ? `<g class="sello-f" data-f="${f.slug}">${sello(cx, cy, f.sala, fecha, dorado(f, fecha), ((i * 37) % 21) - 10)}</g>` : vacio(cx, cy, f.sala);
+    return fecha ? `<g class="sello-f" data-f="${f.slug}">${sello(cx, cy, f.sala, fecha, oroDe(f, b), ((i * 37) % 21) - 10)}</g>` : vacio(cx, cy, f.sala);
   }).join('');
-  const completo = ORDEN.every(f => s[f.slug]), perfecto = completo && ORDEN.every(f => dorado(f, s[f.slug]));
+  const completo = ORDEN.every(f => s[f.slug]), perfecto = completo && ORDEN.every(f => oroDe(f, b));
   const [a, m, d] = (b?.fecha || iso(hoy())).split('-');
   const estampa = !completo ? '' : `<g class="estampa" filter="url(#rSombra)">
       <rect x="${EX}" y="${EY}" width="${E}" height="${E}" fill="${perfecto ? 'url(#rOro)' : '#F2EEE6'}"/>
@@ -142,10 +148,10 @@ export function svgFrente(b, lang) {
 }
 
 // ---------- Ventana del boleto ----------
-export function abrirBoleto(lang, estampa = null) {
+export function abrirBoleto(lang, estampa = null, nota = null) {
   const t = TXT[lang] || TXT.es, b = leer(); if (!b) return;
   const s = b.sellos || {}, n = ORDEN.filter(f => s[f.slug]).length;
-  const completo = n === 12, perfecto = completo && ORDEN.every(f => dorado(f, s[f.slug]));
+  const completo = n === 12, perfecto = completo && ORDEN.every(f => oroDe(f, b));
   const recien = completo && !!estampa;
   const capa = document.createElement('div'); capa.className = 'boleto-capa';
   capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', t.boton);
@@ -155,7 +161,7 @@ export function abrirBoleto(lang, estampa = null) {
       <p class="voltear-pista">${t.voltear}</p>
       <p class="cuenta${recien ? ' oculto' : ''}">${completo ? t.completo : `${n} ${t.de} 12`}</p>
       <p class="ayuda italica${recien ? ' oculto' : ''}">${completo ? (perfecto ? t.premioOro : t.premio) : t.ayuda}</p>
-      <p class="lugar">${t.lugar}</p>
+      ${nota ? `<p class="nota">${esc(nota)}</p>` : ''}<p class="lugar">${t.lugar}</p>
     </div>`;
   const cerrar = () => { capa.classList.remove('vista'); setTimeout(() => capa.remove(), 300); removeEventListener('keydown', tecla); };
   const tecla = e => { if (e.key === 'Escape') cerrar(); };
@@ -232,11 +238,13 @@ export function montarSellar(caja, f, audio, lang) {
   const pintar = () => {
     const fecha = sellos()[f.slug];
     if (fecha) {
-      const oro = dorado(f, fecha), [, m, d] = fecha.split('-');
+      const oro = oroDe(f, leer()), [, m, d] = fecha.split('-');
       clases(caja, { sellado: true, listo: false, oro, estampando: false });
       caja.innerHTML = `<div class="marca">${marcaSvg(f.sala, 1, true)}</div>
-        <div class="texto"><b>${t.sellado} · ${+d} · ${m}</b><button type="button" class="ver">${t.verBoleto}</button></div>`;
+        <div class="texto"><b>${t.sellado} · ${+d} · ${m}</b><button type="button" class="ver">${t.verBoleto}</button></div>
+        ${oro ? '' : `<button type="button" class="compartir"><b>${t.compartir}</b><small>${t.compartirOro}</small></button>`}`;
       caja.querySelector('.ver').addEventListener('click', () => abrirBoleto(lang));
+      caja.querySelector('.compartir')?.addEventListener('click', () => compartir(f, lang));
       return;
     }
     const p = Math.min(1, oido / ESCUCHA), listo = p >= 1, oro = doradoHoy(f);
@@ -262,6 +270,24 @@ function estampar(caja, f, lang, pintar) {
   sellar(f, lang, { aviso: false }); pintar();
   abrirBoleto(lang, f);
 }
+// Compartir la sala de una función con sello normal: al elegir a dónde (o al copiar el enlace), el sello se vuelve dorado.
+async function compartir(f, lang) {
+  const t = TXT[lang] || TXT.es, url = `${location.origin}${location.pathname}#/sala/${f.slug}`;
+  let copiado = false;
+  if (navigator.share) {
+    try { await navigator.share({ title: `CINEMA · ${f.titulo}`, text: t.mensaje(f.titulo), url }); }
+    catch (e) { if (e?.name === 'AbortError') return; copiado = await copiar(url); if (!copiado) return; }
+  } else { copiado = await copiar(url); if (!copiado) return; }
+  dorar(f, lang, copiado ? t.copiado : null);
+}
+async function copiar(url) { try { await navigator.clipboard.writeText(url); return true; } catch (_) { return false; } }
+function dorar(f, lang, nota) {
+  const b = leer(); if (!b?.sellos?.[f.slug] || oroDe(f, b)) return;
+  b.dorados = { ...(b.dorados || {}), [f.slug]: iso(hoy()) }; guardar(b);
+  evento(`dorado-compartido-${f.slug}`, `Compartió ${f.titulo} (sello dorado)`);
+  document.dispatchEvent(new CustomEvent('cinema:sello'));
+  abrirBoleto(lang, f, nota);
+}
 const clases = (el, m) => Object.entries(m).forEach(([k, v]) => el.classList.toggle(k, v));
 // Sello de la sala: anillo punteado que se completa con lo escuchado (p de 0 a 1); `hecho` = estampado.
 function marcaSvg(rom, p, hecho) {
@@ -274,5 +300,5 @@ function marcaSvg(rom, p, hecho) {
 // Marca chica en la esquina del cartel: punteada si falta su sello; estampada si ya lo tiene.
 export function marcaCartel(f) {
   const fecha = sellos()[f.slug];
-  return `<span class="marca-cartel ${fecha ? 'hecha' + (dorado(f, fecha) ? ' oro' : '') : 'pendiente'}" aria-hidden="true">${marcaSvg(f.sala, fecha ? 1 : 0, !!fecha)}</span>`;
+  return `<span class="marca-cartel ${fecha ? 'hecha' + (oroDe(f, leer()) ? ' oro' : '') : 'pendiente'}" aria-hidden="true">${marcaSvg(f.sala, fecha ? 1 : 0, !!fecha)}</span>`;
 }
