@@ -1,7 +1,7 @@
 // La entrada: taquilla, sello del idioma y rasgado del talón (afinado en sitio/pruebas/boleto).
 import { sonido } from './sonido.js?v=23';
 import { TEXTOS } from './datos.js?v=24';
-import { svgReverso } from './sellos.js?v=26';
+import { svgReverso, iso } from './sellos.js?v=27';
 
 const W = 300, H = 640, PY = 470;   // boleto vertical: el talón empieza en PY
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -177,7 +177,7 @@ export function montarEntrada(raiz, { numero, alEntrar }) {
     $('.pista-e').classList.add('esconder');
     if (quieto()) return abrirSala();
     const dorso = document.createElement('div'); dorso.className = 'dorso-e';
-    dorso.innerHTML = svgReverso({ numero, fecha: new Date().toISOString().slice(0, 10), sellos: {} }, lang, '-34 -34 368 714');
+    dorso.innerHTML = svgReverso({ numero, fecha: iso(new Date()), sellos: {} }, lang, '-34 -34 368 714');
     svg.after(dorso); dorso.style.top = (svg.getBoundingClientRect().top - svg.parentElement.getBoundingClientRect().top) + 'px';
     svg.classList.add('girando');
     setTimeout(() => { svg.style.visibility = 'hidden'; dorso.classList.add('vista'); }, 320);

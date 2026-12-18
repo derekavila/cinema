@@ -2,8 +2,8 @@
 import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, estado, encendida, hoy } from './datos.js?v=24';
 import { sonido } from './sonido.js?v=23';
 import { vista as contarVista, evento } from './metricas.js?v=2';
-import { montarEntrada } from './boleto.js?v=26';
-import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello } from './sellos.js?v=26';
+import { montarEntrada } from './boleto.js?v=27';
+import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello, iso } from './sellos.js?v=27';
 
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista'), pie = $('#pie'), barra = $('.barra');
@@ -518,7 +518,7 @@ if (!boleto) {
   const e = $('#entrada'); e.classList.remove('oculto'); document.body.style.overflow = 'hidden'; barra.style.opacity = 0;
   const numero = String(Math.floor(1 + Math.random() * 9998)).padStart(4, '0');
   montarEntrada(e, { numero, alEntrar: l => {
-    lang = l; boleto = { lang: l, numero, fecha: new Date().toISOString().slice(0, 10) };
+    lang = l; boleto = { lang: l, numero, fecha: iso(new Date()) };
     evento(`taquilla-${l}`, `Rasgó el boleto (${l})`);
     localStorage.setItem('cinema.boleto', JSON.stringify(boleto));
     // Las letras de la marquesina de la taquilla se convierten en el logo de la portada.

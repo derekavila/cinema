@@ -20,7 +20,7 @@ const TXT = {
     premioOro: 'All 12 gold stamps: send me a screenshot by DM between December 27 and 31 and get a special prize.' },
 };
 
-const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const ORDEN = [...FUNCIONES].sort((a, b) => a.n - b.n);
 
