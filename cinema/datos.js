@@ -42,7 +42,7 @@ export const FUNCIONES = [
     },
   },
   { n: 5, sala: 'V', slug: 'the-maker', titulo: 'The Maker', fecha: '2026-12-28', enciende: '2026-12-17', proxima: true, duracion: 181, avance: 'avances/the-maker.mp3', sinopsis: { es: 'Un taller siempre iluminado.', en: 'A workshop where the light never goes out.' } },
-  { n: 6, sala: 'VI', slug: 'late-harvest', titulo: 'Late Harvest', fecha: '2026-12-28', enciende: '2026-12-18', asoma: true, duracion: 331, sinopsis: { es: 'Una aldea, una noche, un silencio.', en: 'One village, one night, one silence.' } },
+  { n: 6, sala: 'VI', slug: 'late-harvest', titulo: 'Late Harvest', fecha: '2026-12-28', enciende: '2026-12-18', asoma: true, duracion: 331, sinopsis: { es: 'Una aldea, una noche, un silencio.', en: 'One village, one night, one silence.' }, avance: 'avances/late-harvest.mp3' },
   { n: 7, sala: 'VII', slug: 'barricades', titulo: 'Barricades', fecha: '2026-12-28', enciende: '2026-12-23', sinopsis: { es: 'Detonaciones que se acercan.', en: 'Blasts drawing closer.' } },
   { n: 8, sala: 'VIII', slug: 'journey-through-the-seas', titulo: 'Journey Through The Seas', fecha: '2026-12-28', enciende: '2026-12-25', sinopsis: { es: 'Sin mapa, con las estrellas.', en: 'No map, only the stars.' } },
   { n: 9, sala: 'IX', slug: 'wasteland', titulo: 'Wasteland', fecha: '2026-12-28', enciende: '2026-12-22', sinopsis: { es: 'Polvo y silencio.', en: 'Dust and silence.' } },
