@@ -97,8 +97,7 @@ function cartel(f) {
   const dentro = `<div class="arte"><img src="${img(f)}" alt="" loading="lazy" decoding="async"></div>
     ${v !== 'estreno' ? '<div class="sombra"></div>' : ''}${MARCO}
     <span class="sala">${f.sala}</span>${conSala(f) ? marcaCartel(f) : ''}${banda(f, t)}
-    ${v !== 'sombra' ? `<h3 class="titulo${f.titulo.length > 14 ? ' largo' : ''}">${esc(f.titulo)}</h3>` : ''}
-    ${v === 'estreno' && lema(f) ? `<p class="tagline">${esc(lema(f))}</p>` : ''}${datos}`;
+    ${v !== 'sombra' ? `<div class="rotulo"><h3 class="titulo${f.titulo.length > 14 ? ' largo' : ''}">${esc(f.titulo)}</h3>${v === 'estreno' && lema(f) ? `<p class="tagline">${esc(lema(f))}</p>` : ''}</div>` : ''}${datos}`;
   const etiqueta = `${t.sala} ${f.sala}${v !== 'sombra' ? ' · ' + f.titulo : ''}`;
   return conSala(f)
     ? `<a class="cartel ${clase}" href="#/sala/${f.slug}" aria-label="${esc(etiqueta)}">${dentro}</a>`
@@ -115,8 +114,7 @@ function cartelEscalon(f, paso, t) {
   return `<a class="cartel ${clase} escalon-${paso}" href="${ruta(f)}" aria-label="${esc(`${t.sala} ${f.sala}${conTitulo ? ' · ' + f.titulo : ''}`)}">
     <div class="arte"><img src="${img(f)}" alt="" loading="lazy" decoding="async"></div><div class="sombra"></div>${MARCO}
     <span class="sala">${f.sala}</span>${banda(f, t)}
-    ${conTitulo ? `<h3 class="titulo${f.titulo.length > 14 ? ' largo' : ''}">${esc(f.titulo)}</h3>` : ''}
-    ${(paso === 'manana' || paso === 'hoy') && f.sinopsis ? `<p class="sinopsis${f.titulo.length > 12 ? ' baja' : ''}">${esc(f.sinopsis[lang])}</p>` : ''}
+    ${conTitulo ? `<div class="rotulo"><h3 class="titulo${f.titulo.length > 14 ? ' largo' : ''}">${esc(f.titulo)}</h3>${(paso === 'manana' || paso === 'hoy') && f.sinopsis ? `<p class="sinopsis">${esc(f.sinopsis[lang])}</p>` : ''}</div>` : ''}
     <div class="datos una"><div><b>${t.seEnciende}</b>${cuando}</div></div>
   </a>`;
 }
@@ -252,7 +250,7 @@ function vistaSala(clave) {
     <div class="sueno"><img src="${img(f)}" alt=""></div>
     <div class="escenario" data-aparece>
       <div class="pantalla"><img class="arte-p" src="img/sala-${String(f.n).padStart(2, '0')}-${f.slug}.jpg${VI}" alt="" onerror="this.onerror=null;this.src='${img(f)}';this.classList.add('completa')"><canvas class="polvo-p" aria-hidden="true"></canvas><div class="vineta-p"></div>
-        <h2 class="titulo-p">${esc(f.titulo)}</h2>${lema(f) ? `<p class="tagline-p">${esc(lema(f))}</p>` : ''}
+        <div class="rotulo-p"><h2 class="titulo-p">${esc(f.titulo)}</h2>${lema(f) ? `<p class="tagline-p">${esc(lema(f))}</p>` : ''}</div>
         <canvas class="cola" aria-hidden="true"></canvas></div>
     </div>
     <div class="bajo-pantalla" data-aparece><h1>${esc(f.titulo)}</h1>${lema(f) ? `<p>${esc(lema(f))}</p>` : ''}</div>
@@ -295,8 +293,7 @@ function vistaEspera(f, paso) {
     ${paso !== 'lejana' ? `<div class="sueno"><img src="${img(f)}" alt=""></div>` : ''}
     <div class="escenario" data-aparece>
       <div class="pantalla">${paso !== 'lejana' ? `<img class="arte-p" src="img/sala-${String(f.n).padStart(2, '0')}-${f.slug}.jpg${VI}" alt="" onerror="this.onerror=null;this.src='${img(f)}';this.classList.add('completa')">` : ''}<div class="vineta-p"></div>
-        ${conTitulo ? `<h2 class="titulo-p">${esc(f.titulo)}</h2>` : paso === 'lejana' ? `<p class="sala-p">${f.sala}</p>` : ''}
-        ${paso === 'manana' && f.sinopsis ? `<p class="tagline-p">${esc(f.sinopsis[lang])}</p>` : ''}</div>
+        ${conTitulo ? `<div class="rotulo-p"><h2 class="titulo-p">${esc(f.titulo)}</h2>${paso === 'manana' && f.sinopsis ? `<p class="tagline-p">${esc(f.sinopsis[lang])}</p>` : ''}</div>` : paso === 'lejana' ? `<p class="sala-p">${f.sala}</p>` : ''}</div>
     </div>
     ${conTitulo ? `<div class="bajo-pantalla" data-aparece><h1>${esc(f.titulo)}</h1>${paso === 'manana' && f.sinopsis ? `<p>${esc(f.sinopsis[lang])}</p>` : ''}</div>` : ''}
     <div class="espera-info" data-aparece style="--i:1">

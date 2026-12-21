@@ -109,10 +109,13 @@ img { display: block; max-width: none; }
 a.cartel:hover .llamada span { background: rgba(232, 210, 154, .1); border-color: var(--oro-luz); }
 .cartel .datos .aviso { margin-top: 0; letter-spacing: .2em; opacity: .6; }
 .cartel .datos .fecha { color: var(--oro-luz); }
-.cartel .titulo { position: absolute; top: 64cqw; left: 6cqw; right: 6cqw; margin: 0; text-align: center; font: 500 8cqw var(--jost);
+/* Título y lema del cartel apilados: si el título se parte en dos renglones, el lema baja con él. */
+.cartel .rotulo { position: absolute; top: 64cqw; left: 6cqw; right: 6cqw; text-align: center; }
+.cartel .rotulo:has(.largo) { top: 60cqw; }
+.cartel .titulo { margin: 0; font: 500 8cqw var(--jost);
   letter-spacing: .24em; text-indent: .24em; color: #F4F1EC; line-height: 1.2; text-transform: uppercase; }
-.cartel .titulo.largo { font-size: 6cqw; letter-spacing: .18em; text-indent: .18em; top: 60cqw; }
-.cartel .tagline { position: absolute; top: 77cqw; left: 6cqw; right: 6cqw; margin: 0; text-align: center; font: italic 300 5cqw var(--serif); color: var(--tinta-clara); }
+.cartel .titulo.largo { font-size: 6cqw; letter-spacing: .18em; text-indent: .18em; }
+.cartel .tagline { margin: 3.4cqw 0 0; font: italic 300 5cqw var(--serif); color: var(--tinta-clara); }
 .cartel .datos { position: absolute; top: 116cqw; left: 6.67cqw; right: 6.67cqw; display: grid; grid-template-columns: 1fr 1fr; text-align: center; }
 .cartel .datos.una { grid-template-columns: 1fr; }
 .cartel .datos > div + div { border-left: 1px solid rgba(184, 154, 106, .45); }
@@ -154,9 +157,12 @@ a.cartel { cursor: pointer; }
 .pantalla .arte-p { position: absolute; width: 100cqw; left: 0; top: -7cqw; }
 .pantalla .arte-p.completa { width: 135.2cqw; left: -17.4cqw; top: -41.4cqw; }
 .pantalla .vineta-p { position: absolute; inset: 0; box-shadow: inset 0 0 12cqw 3cqw rgba(5, 5, 8, .62); }
-.pantalla .titulo-p { position: absolute; left: 0; right: 0; bottom: 17%; margin: 0; font: 500 clamp(26px, 3.7cqw, 40px) var(--jost);
+/* Título y lema apilados: si el título se parte en dos renglones, crece hacia arriba sin encimarse. */
+.pantalla .rotulo-p { position: absolute; left: 0; right: 0; bottom: 9%; }
+.pantalla .rotulo-p:not(:has(.tagline-p)) { bottom: 17%; }
+.pantalla .titulo-p { margin: 0 0 1.2cqw; font: 500 clamp(26px, 3.7cqw, 40px)/1.25 var(--jost);
   letter-spacing: .24em; text-indent: .24em; color: #F4F1EC; text-transform: uppercase; }
-.pantalla .tagline-p { position: absolute; left: 0; right: 0; bottom: 9%; margin: 0; font: italic 300 clamp(15px, 2cqw, 20px) var(--serif); color: var(--tinta-clara); }
+.pantalla .tagline-p { margin: 0; font: italic 300 clamp(15px, 2cqw, 20px) var(--serif); color: var(--tinta-clara); }
 .pantalla canvas.cola { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s; }
 .pantalla canvas.cola.activa { opacity: 1; }
 .escenario svg.marco-sala { position: absolute; overflow: visible; pointer-events: none; }
@@ -256,7 +262,7 @@ a.cartel { cursor: pointer; }
   .pantalla { aspect-ratio: 1.85 / 1; }
   .pantalla .arte-p { top: 0; }
   .pantalla .arte-p.completa { top: -34.4cqw; }
-  .pantalla .titulo-p, .pantalla .tagline-p { display: none; }
+  .pantalla .rotulo-p { display: none; }
   .bajo-pantalla { display: block; margin-top: 46px; }
   .bajo-pantalla h1 { margin: 0; font: 500 30px var(--jost); letter-spacing: .24em; text-indent: .24em; text-transform: uppercase; }
   .bajo-pantalla p { margin: 12px 0 0; font: italic 300 16px var(--serif); color: var(--tinta-clara); }
@@ -353,7 +359,7 @@ a.cartel { cursor: pointer; }
 .marca-cartel.hecha svg .avance { stroke-width: 2.4; }
 
 /* Escalones del cartel antes de encenderse */
-.cartel .sinopsis { position: absolute; top: 76cqw; left: 8cqw; right: 8cqw; margin: 0; text-align: center; font: italic 300 4.4cqw/1.35 var(--serif); color: var(--tinta-clara); opacity: .9; }
+.cartel .sinopsis { margin: 2.4cqw 2cqw 0; font: italic 300 4.4cqw/1.35 var(--serif); color: var(--tinta-clara); opacity: .9; }
 .cartel.manana .sombra { background: rgba(18, 15, 12, .38); }
 .cartel.manana .arte img { filter: grayscale(.25); }
 .cartel.manana .marco { opacity: .8; } .cartel.manana .sala { opacity: 1; } .cartel.manana .titulo { opacity: .95; }
@@ -361,7 +367,6 @@ a.cartel { cursor: pointer; }
 @keyframes vispera { 50% { box-shadow: 0 0 12cqw rgba(232, 210, 154, .2); } }
 .cartel.lejana .datos, .cartel.asoma .datos { opacity: .75; }
 @media (prefers-reduced-motion: reduce) { .cartel.manana { animation: none; } }
-.cartel .sinopsis.baja { top: 88cqw; }
 .cartel.lejana .datos, .cartel.asoma .datos { opacity: .95; }
 .cartel.lejana .datos b, .cartel.asoma .datos b { opacity: .7; }
 /* Sala en espera */
