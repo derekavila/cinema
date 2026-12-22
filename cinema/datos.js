@@ -49,7 +49,7 @@ export const FUNCIONES = [
   { n: 6, sala: 'VI', slug: 'late-harvest', titulo: 'Late Harvest', fecha: '2026-12-28', enciende: '2026-12-18', asoma: true, duracion: 331, sinopsis: { es: 'Una aldea, una noche, un silencio.', en: 'One village, one night, one silence.' }, avance: 'avances/late-harvest.mp3' },
   { n: 7, sala: 'VII', slug: 'barricades', titulo: 'Barricades', fecha: '2026-12-28', enciende: '2026-12-23', sinopsis: { es: 'Detonaciones que se acercan.', en: 'Blasts drawing closer.' } },
   { n: 8, sala: 'VIII', slug: 'journey-through-the-seas', titulo: 'Journey Through The Seas', fecha: '2026-12-28', enciende: '2026-12-25', sinopsis: { es: 'Sin mapa, con las estrellas.', en: 'No map, only the stars.' } },
-  { n: 9, sala: 'IX', slug: 'wasteland', titulo: 'Wasteland', fecha: '2026-12-28', enciende: '2026-12-22', sinopsis: { es: 'Polvo y silencio.', en: 'Dust and silence.' } },
+  { n: 9, sala: 'IX', slug: 'wasteland', titulo: 'Wasteland', fecha: '2026-12-28', enciende: '2026-12-22', sinopsis: { es: 'Polvo y silencio.', en: 'Dust and silence.' }, avance: 'avances/wasteland.mp3' },
   { n: 10, sala: 'X', slug: 'automata', titulo: 'Automata', fecha: '2026-12-28', enciende: '2026-12-21', sinopsis: { es: 'Una máquina que parece pensar.', en: 'A machine that seems to think.' }, avance: 'avances/automata.mp3' },
   { n: 11, sala: 'XI', slug: 'shadow-figures', titulo: 'Shadow Figures', fecha: '2026-12-28', enciende: '2026-12-20', sinopsis: { es: 'Pasen y vean.', en: 'Step right up.' }, avance: 'avances/shadow-figures.mp3' },
   { n: 12, sala: 'XII', slug: 'mirror-clock', titulo: 'Mirror Clock', fecha: '2026-12-28', enciende: '2026-12-27', sinopsis: { es: 'Del otro lado del reloj.', en: 'On the other side of the clock.' } },
