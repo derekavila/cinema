@@ -10,7 +10,7 @@
 export const ANUNCIO = '2026-12-14';
 const local = iso => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d); };
 // Solo en local (localhost, 127.0.0.1): en el sitio publicado, `?hoy` no hace nada.
-const enLocal = (() => { try { return ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname); } catch { return false; } })();
+const enLocal = (() => { try { return (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || location.hostname.endsWith('.local')); } catch { return false; } })();
 const simulado = (() => { try { if (!enLocal) return null; const q = new URLSearchParams(location.search).get('hoy'); return /^\d{4}-\d{2}-\d{2}$/.test(q || '') ? local(q) : null; } catch { return null; } })();
 export const hoy = () => simulado || new Date();
 
@@ -22,6 +22,10 @@ export const ARTISTA = {
   tiktok: 'https://www.tiktok.com/@derekavila21',
   correo: 'contacto@derekap.com',
 };
+
+// El álbum completo: desde `fecha`, la portada invita a escucharlo. `enlaces` se llenan cuando las tiendas lo publiquen.
+// `finPremio`: último día para mandar la captura del boleto completo.
+export const ALBUM = { fecha: '2026-12-28', finPremio: '2026-12-31', enlaces: {} };
 
 export const FUNCIONES = [
   { n: 1, sala: 'I', slug: 'the-hall', titulo: 'The Hall', fecha: '2026-12-28', enciende: '2026-12-24', proxima: true, sinopsis: { es: 'Una guerrera bajo el casco.', en: 'A warrior beneath the helmet.' } },
@@ -53,6 +57,10 @@ export const FUNCIONES = [
 
 export const TEXTOS = {
   es: {
+    puerta: 'El nuevo álbum de\nDerek Avila Patterson', puertaIdioma: 'Elige tu idioma · Choose your language',
+    boletoPara: 'Con él sellas cada pieza que escuches.', dorsoTitulo: 'Doce sellos, uno por pieza', dorsoSub: 'Si sellas la del día, tu sello es dorado.',
+    albumFecha: 'Mi nuevo álbum, completo el 28 de diciembre', ctaHoy: t => `Escucha el estreno de hoy: ${t}`, ctaUltimo: t => `Escucha el último estreno: ${t}`,
+    albumCompleto: 'Escucha CINEMA completo en', enCartelera: 'EN CARTELERA', dorsoSubAlbum: 'Lo vas llenando mientras escuchas.',
     eligeIdioma: 'Elige el idioma de la función', seEnciende: 'AVANCE', manana: 'MAÑANA', hoyTxt: 'HOY', estrenoBanda: 'ESTRENO', boletoAqui: 'Tu boleto vive aquí', tuBoleto: 'Tu boleto', rasga: 'Rasga el talón para entrar ↓',
     toca: 'O toca el boleto', empieza: 'Que empiece la función', admision: 'ADMISIÓN', entrada: 'Entrada general',
     idiomaSello: 'ESPAÑOL', lema: 'Doce funciones · Diez años', estrenos: 'ESTRENOS', verCartelera: 'Ver cartelera completa',
@@ -67,6 +75,10 @@ export const TEXTOS = {
     fechaLarga: (d, m, a) => `${d} de ${m} de ${a}`, minSeg: (m, s) => `${m} min ${s} s`,
   },
   en: {
+    puerta: 'The new album by\nDerek Avila Patterson', puertaIdioma: 'Choose your language · Elige tu idioma',
+    boletoPara: 'Use it to stamp every piece you hear.', dorsoTitulo: 'Twelve stamps, one per piece', dorsoSub: 'Stamp the day\'s piece and your stamp turns gold.',
+    albumFecha: 'My new album, out in full December 28', ctaHoy: t => `Hear today's premiere: ${t}`, ctaUltimo: t => `Hear the latest premiere: ${t}`,
+    albumCompleto: 'Listen to the full CINEMA on', enCartelera: 'NOW SHOWING', dorsoSubAlbum: 'It fills up as you listen.',
     eligeIdioma: 'Choose your language', seEnciende: 'PREVIEW', manana: 'TOMORROW', hoyTxt: 'TODAY', estrenoBanda: 'PREMIERE', boletoAqui: 'Your ticket lives here', tuBoleto: 'Your ticket', rasga: 'Tear the stub to enter ↓',
     toca: 'Or tap the ticket', empieza: 'Let the show begin', admision: 'ADMIT ONE', entrada: 'General admission',
     idiomaSello: 'ENGLISH', lema: 'Twelve screenings · Ten years', estrenos: 'PREMIERES', verCartelera: 'See what\'s showing',
@@ -90,3 +102,19 @@ export function estado(f, h = hoy()) {
 
 // Si el cartel ya se encendió (su día de adviento llegó).
 export const encendida = (f, h = hoy()) => !!f.enciende && h >= local(f.enciende);
+
+// Sinopsis larga de cada pieza: la sala la muestra desde el día del álbum, con la pieza completa a la mano.
+export const DESCRIPCIONES = {
+  'the-hall': { es: "En un reino donde solo los hombres pueden ser caballeros, una guerrera esconde su rostro bajo el casco y entra al salón.", en: "In a kingdom where only men can be knights, a warrior hides her face beneath the helmet and walks into the hall." },
+  'pearls': { es: "Una mujer encuentra una perla negra en un rincón inesperado de su casa. Nunca había visto una, pero ahora se siente observada por algo más allá…", en: "A woman finds a black pearl in an unexpected corner of her home. She has never seen one before, but now she feels watched by something beyond…" },
+  'the-stone': { es: "Dicen que existe una piedra que cambia a quien la encuentra. Nadie sabe si es leyenda, hasta que alguien la sostiene.", en: "They say there is a stone that changes whoever finds it. No one knows if it is a legend, until someone holds it." },
+  'sherpa': { es: "Antes de la escalada, los alpinistas descansan en un albergue de altura. Se toman un momento para pedirle permiso a la montaña… y comienzan a subir.", en: "Before the climb, the mountaineers rest at a high-altitude refuge. They take a moment to ask the mountain for permission… and begin to ascend." },
+  'the-maker': { es: "En un taller siempre iluminado, alguien crea mundos en miniatura. Las pequeñas historias que se viven a escala pueden ser tan profundas como la realidad misma…", en: "In a workshop where the lights never go out, someone builds worlds in miniature. Small stories lived at scale can run as deep as reality itself…" },
+  'late-harvest': { es: "Cae la noche sobre una aldea ancestral. El trabajo se reparte entre todos, por un bien común. De pronto, un silencio: alguien está por hablar…", en: "Night falls over an ancient village. The work is shared by all, for the common good. Suddenly, a silence: someone is about to speak…" },
+  'barricades': { es: "Se escuchan detonaciones lejanas… y se acercan. Solo detrás de las murallas estaremos a salvo. Nadie va a retroceder.", en: "Distant explosions can be heard… and they are getting closer. Only behind the walls will we be safe. No one is stepping back." },
+  'journey-through-the-seas': { es: "Navegando sin mapa, con la guía de las estrellas, un grupo de aventureros encuentra un lugar fantástico…", en: "Sailing without a map, guided by the stars, a band of adventurers finds a fantastic place…" },
+  'wasteland': { es: "Después de la calamidad, una sociedad nace de las cenizas y levanta de nuevo lo perdido, para las generaciones que vienen…", en: "After the calamity, a society rises from the ashes and builds back what was lost, for the generations to come…" },
+  'automata': { es: "En lo más profundo del cosmos, en la frontera de lo imposible, un viajero del espacio tiene por compañía una máquina que parece pensar como humano…", en: "In the depths of the cosmos, at the edge of the impossible, a space traveler’s only companion is a machine that seems to think like a human…" },
+  'shadow-figures': { es: "¡Pasen y vean, única función en el circo de lo extraño! Ignoren a los hombres sombra en las paredes: nada puede lastimarte si estás en un sueño… pero ¿seguro que estás soñando?", en: "Step right up to the one and only show at the circus of the strange! Ignore the shadow men on the walls: nothing can hurt you if you are dreaming… but are you sure you are dreaming?" },
+  'mirror-clock': { es: "Del otro lado del reloj existe un mundo cuyas puertas solo se abren a cierta hora… y solo entra quien ha visto el tiempo desde los dos lados del cristal.", en: "On the other side of the clock lies a world whose doors only open at a certain hour… and only those who have seen time from both sides of the glass may enter." },
+};

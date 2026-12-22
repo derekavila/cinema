@@ -1,9 +1,9 @@
 // CINEMA — vistas (estrenos, cartelera completa, sala), entrada y efectos.
-import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, estado, encendida, hoy } from './datos.js?v=24';
+import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, ALBUM, DESCRIPCIONES, estado, encendida, hoy } from './datos.js?v=30';
 import { sonido } from './sonido.js?v=23';
 import { vista as contarVista, evento } from './metricas.js?v=2';
-import { montarEntrada } from './boleto.js?v=28';
-import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello, iso } from './sellos.js?v=28';
+import { montarEntrada } from './boleto.js?v=31';
+import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello, iso } from './sellos.js?v=31';
 
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista'), pie = $('#pie'), barra = $('.barra');
@@ -12,7 +12,7 @@ const conPuntero = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 let boleto = null;
 // Solo en local: «?taquilla» en la dirección borra el boleto para volver a ver la entrada.
-try { if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && new URLSearchParams(location.search).has('taquilla')) localStorage.removeItem('cinema.boleto'); } catch (_) {}
+try { if ((['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || location.hostname.endsWith('.local')) && new URLSearchParams(location.search).has('taquilla')) localStorage.removeItem('cinema.boleto'); } catch (_) {}
 try { boleto = JSON.parse(localStorage.getItem('cinema.boleto')); } catch (_) {}
 let lang = boleto?.lang || ((navigator.language || 'es').startsWith('es') ? 'es' : 'en');
 const T = () => TEXTOS[lang];
@@ -128,7 +128,26 @@ function marquesina(encender) {
     <h1 class="logo" data-aparece>CINEMA</h1>
     <p class="nombre" data-aparece style="--i:2"><span>DEREK AVILA PATTERSON</span></p>
     <p class="lema italica" data-aparece style="--i:3">${T().lema}</p>
+    ${llamadaPortada()}
   </header>`;
+}
+
+// Bajo el nombre: qué escuchar hoy. Antes del álbum, el estreno del día (o el último) y la fecha del álbum;
+// desde el día del álbum, sus tiendas (o, mientras no estén, el perfil de Spotify).
+const albumSalio = () => hoyISO() >= ALBUM.fecha;
+function llamadaPortada() {
+  const t = T();
+  if (albumSalio()) {
+    const tiendas = Object.entries(ALBUM.enlaces);
+    const lista = tiendas.length ? tiendas : [['Spotify', ARTISTA.spotify]];
+    return `<div class="llamada-p" data-aparece style="--i:4"><p class="aviso-p">${t.albumCompleto}</p>
+      <div class="tiendas-p">${lista.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</div></div>`;
+  }
+  const luz = encendidas().filter(conSala), f = luz[luz.length - 1];
+  if (!f) return `<div class="llamada-p" data-aparece style="--i:4"><p class="aviso-p">${t.albumFecha}</p></div>`;
+  const txt = f.enciende === hoyISO() ? t.ctaHoy(f.titulo) : t.ctaUltimo(f.titulo);
+  return `<div class="llamada-p" data-aparece style="--i:4"><a class="cta-p" href="#/sala/${f.slug}"><i aria-hidden="true"></i>${esc(txt)}</a>
+    <p class="aviso-p">${t.albumFecha}</p></div>`;
 }
 
 // Polvo dentro del haz: motas que suben despacio; se detiene fuera de la vista o con «reducir movimiento».
@@ -202,7 +221,7 @@ function vistaEstrenos(encender) {
   barraPara({ volver: null, centro: '' });
   vista.innerHTML = marquesina(encender) + `
     <section class="estrenos">
-      <span class="etiqueta" data-aparece>${t.estrenos}</span>
+      <span class="etiqueta" data-aparece>${albumSalio() ? t.enCartelera : t.estrenos}</span>
       <div class="fila">${fila.map((x, i) => x.principal
         ? `<div class="cartel-luz principal" data-aparece style="--i:${i + 1}">${cartel(x.f)}</div>`
         : `<div class="cartel-luz" data-aparece style="--i:${i + 1}">${cartel(x.f)}</div>`).join('')}</div>
@@ -243,8 +262,11 @@ function vistaSala(clave) {
   const navTxt = x => navTexto(x, t);
   const navLado = (x, lado) => navSala(x, lado, t);
   const plataformas = Object.entries(f.enlaces || {});
-  const escuchar = v === 'estreno' && plataformas.length
-    ? `<p>${t.escuchala}</p><div class="plataformas">${plataformas.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>`
+  // Ya estrenada sin enlaces propios: las tiendas del álbum (o, mientras no estén, el perfil de Spotify).
+  const delAlbum = !plataformas.length && v === 'estreno' && hoyISO() >= ALBUM.fecha;
+  const tiendas = plataformas.length ? plataformas : delAlbum ? (Object.entries(ALBUM.enlaces).length ? Object.entries(ALBUM.enlaces) : [['Spotify', ARTISTA.spotify]]) : [];
+  const escuchar = v === 'estreno' && tiendas.length
+    ? `<p>${t.escuchala}</p><div class="plataformas">${tiendas.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>`
     : f.preguardado ? `<p>${t.preguardala}</p><a class="preguardar" href="${f.preguardado}" target="_blank" rel="noopener">${t.preguardar}</a>` : '';
   vista.innerHTML = `<section class="sala-v">
     <div class="sueno"><img src="${img(f)}" alt=""></div>
@@ -254,6 +276,7 @@ function vistaSala(clave) {
         <canvas class="cola" aria-hidden="true"></canvas></div>
     </div>
     <div class="bajo-pantalla" data-aparece><h1>${esc(f.titulo)}</h1>${lema(f) ? `<p>${esc(lema(f))}</p>` : ''}</div>
+    ${albumSalio() && v === 'estreno' && DESCRIPCIONES[f.slug] ? `<p class="descripcion italica" data-aparece>${esc(DESCRIPCIONES[f.slug][lang])}</p>` : ''}
     <div class="reproductor" data-aparece style="--i:1">
       <button class="boton" type="button" aria-label="${t.reproducir}"><svg viewBox="0 0 16 18"><path d="M1 1L15 9L1 17Z" fill="#F2EEE6"/></svg></button>
       <div class="pista" role="slider" aria-label="${t.avance}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i></div>
@@ -420,7 +443,7 @@ function pintarPie() {
     <div class="columnas">
       <div><span class="etiqueta">${t.escuchar}</span><a href="${ARTISTA.spotify}" target="_blank" rel="noopener">Spotify</a></div>
       <div><span class="etiqueta">${t.seguir}</span><a href="${ARTISTA.instagram}" target="_blank" rel="noopener">Instagram</a><a href="${ARTISTA.facebook}" target="_blank" rel="noopener">Facebook</a><a href="${ARTISTA.tiktok}" target="_blank" rel="noopener">TikTok</a></div>
-      <div><span class="etiqueta">${t.funciones}</span><a href="#/">${t.estrenos.charAt(0) + t.estrenos.slice(1).toLowerCase()}</a><a href="#/cartelera">${t.cartelera}</a>${sherpa ? `<a href="${sherpa.preguardado}" target="_blank" rel="noopener">${t.preguardar} ${sherpa.titulo}</a>` : ''}</div>
+      <div><span class="etiqueta">${t.funciones}</span><a href="#/">${(albumSalio() ? t.enCartelera : t.estrenos).charAt(0) + (albumSalio() ? t.enCartelera : t.estrenos).slice(1).toLowerCase()}</a><a href="#/cartelera">${t.cartelera}</a>${sherpa ? `<a href="${sherpa.preguardado}" target="_blank" rel="noopener">${t.preguardar} ${sherpa.titulo}</a>` : ''}</div>
       <div><span class="etiqueta">${t.contacto}</span><a href="mailto:${ARTISTA.correo}">${ARTISTA.correo}</a><a href="mailto:${ARTISTA.correo}?subject=CINEMA">${t.prensa}</a></div>
     </div>
     <div class="base"><span><button type="button" data-l="es" aria-pressed="${lang === 'es'}">Español</button> · <button type="button" data-l="en" aria-pressed="${lang === 'en'}">English</button></span>

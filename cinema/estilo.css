@@ -65,6 +65,15 @@ img { display: block; max-width: none; }
 .marquesina .nombre::before, .marquesina .nombre::after { content: ""; width: clamp(40px, 9vw, 150px); height: 1px; background: rgba(206, 174, 108, .8); }
 .marquesina .nombre span { margin-right: -.42em; }
 .marquesina .lema { position: relative; margin: clamp(14px, 1.6vw, 22px) 0 0; font-size: clamp(15px, 1.3vw, 20px); color: var(--tinta-clara); opacity: .85; }
+.marquesina .llamada-p { position: relative; margin-top: clamp(26px, 3.4vw, 44px); display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 20px; text-align: center; }
+.marquesina .cta-p { display: inline-flex; align-items: center; gap: 12px; padding: 14px 26px; border: 1px solid rgba(232, 210, 154, .8); border-radius: 2px;
+  font: 500 14px var(--jost); letter-spacing: .08em; color: var(--oro-luz); background: rgba(10, 9, 8, .35); }
+.marquesina .cta-p:hover { background: rgba(232, 210, 154, .12); border-color: var(--oro-luz); }
+.marquesina .cta-p i { width: 0; height: 0; border-left: 9px solid currentColor; border-top: 5.5px solid transparent; border-bottom: 5.5px solid transparent; }
+.marquesina .aviso-p { margin: 0; font: italic 300 clamp(15px, 1.3vw, 18px) var(--serif); color: var(--tinta-clara); }
+.marquesina .tiendas-p { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.marquesina .tiendas-p a { padding: 11px 22px; border: 1px solid rgba(232, 210, 154, .8); border-radius: 2px; font: 500 14px var(--jost); color: var(--oro-luz); background: rgba(10, 9, 8, .35); }
+.marquesina .tiendas-p a:hover { background: rgba(232, 210, 154, .12); }
 .marquesina.encender .haz, .marquesina.encender .logo { animation: encender 1.6s var(--suave) both; }
 .marquesina.encender .logo { animation-delay: .25s; }
 @keyframes encender { 0% { opacity: 0 } 10% { opacity: .5 } 16% { opacity: .08 } 28% { opacity: .7 } 36% { opacity: .25 } 52% { opacity: .9 } 100% { opacity: 1 } }
@@ -182,6 +191,9 @@ a.cartel { cursor: pointer; }
 .escuchar .plataformas a + a { border-left: 1px solid rgba(184, 154, 106, .35); }
 .escuchar .plataformas a:hover { color: var(--oro-luz); }
 .escuchar .preguardar { display: inline-block; margin-top: 18px; padding: 13px 34px; border: 1px solid rgba(184, 154, 106, .85); border-radius: 2px; font-size: 15px; }
+.sala-v .descripcion { max-width: 34em; margin: 76px auto 0; padding: 0 8px; font: italic 300 clamp(17px, 1.5vw, 20px)/1.6 var(--serif); color: var(--claro); opacity: .9; text-wrap: pretty; }
+.sala-v .descripcion + .reproductor { margin-top: 44px; }
+@media (max-width: 760px) { .sala-v .descripcion { margin-top: 32px; } .sala-v .descripcion + .reproductor { margin-top: 36px; } }
 .escuchar .preguardar:hover { background: rgba(184, 154, 106, .12); border-color: var(--oro-luz); }
 .divisor { display: block; width: 480px; max-width: 80%; height: 16px; margin: 64px auto 0; }
 .ficha { display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-width: 700px; margin: 44px auto 0; }
@@ -204,8 +216,8 @@ a.cartel { cursor: pointer; }
   clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); }
 .entrada .haz-e.encendido { animation: encender 1.4s var(--suave) forwards; }
 .entrada main { position: relative; width: min(680px, 94vw); text-align: center; }
-.entrada .t1 { font: italic 300 clamp(20px, 4.4vw, 26px) var(--serif); margin: 0; height: 1.35em; line-height: 1.35; }
-.entrada .t2 { font: italic 300 clamp(15px, 3.4vw, 18px) var(--serif); color: var(--tinta-clara); opacity: .6; margin: 6px 0 0; height: 1.4em; line-height: 1.4; }
+.entrada .t1 { font: italic 300 clamp(20px, 4.4vw, 26px) var(--serif); margin: 0; min-height: 1.35em; line-height: 1.35; padding: 0 12px; white-space: pre-line; }
+.entrada .t2 { font: italic 300 clamp(15px, 3.4vw, 18px) var(--serif); color: var(--tinta-clara); opacity: .75; margin: 6px 0 0; min-height: 2.8em; line-height: 1.4; padding: 0 12px; }
 .entrada svg { display: block; width: 100%; height: auto; margin: 28px 0 22px; overflow: visible; touch-action: none; user-select: none; -webkit-user-select: none; }
 .entrada svg.listo #talon { cursor: grab; } .entrada svg.listo.arrastrando #talon { cursor: grabbing; }
 .entrada .acciones { position: relative; height: 120px; }
@@ -270,6 +282,7 @@ a.cartel { cursor: pointer; }
   .escuchar .plataformas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 342px; margin: 16px auto 0; }
   .escuchar .plataformas a { padding: 13px 0; border: 1px solid rgba(184, 154, 106, .85); border-radius: 2px; }
   .escuchar .plataformas a + a { border-left: 1px solid rgba(184, 154, 106, .85); }
+  .escuchar .plataformas a:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .ficha { grid-template-columns: 1fr; gap: 34px; }
   .ficha > div + div { border-left: 0; }
   .nav-salas { margin-top: 64px; }
@@ -300,6 +313,7 @@ a.cartel { cursor: pointer; }
 .boleto-ventana .cerrar { position: absolute; top: -40px; right: 0; width: 36px; height: 36px; font-size: 26px; line-height: 1; color: var(--tinta-clara); opacity: .8; }
 .boleto-ventana .cuenta { margin: 18px 0 6px; font-size: 13px; letter-spacing: .18em; color: var(--oro-luz); }
 .boleto-ventana .ayuda { margin: 0 auto 8px; max-width: 46ch; font-size: 16px; color: var(--claro); opacity: .85; }
+.boleto-ventana .reglas { margin: 0 auto 10px; max-width: 46ch; font-size: 14px; line-height: 1.45; color: var(--oro-luz); opacity: .9; }
 .boleto-ventana .nota { margin: 0 auto 8px; max-width: 46ch; font-size: 13px; color: var(--oro-luz); }
 .boleto-ventana .lugar { margin: 0 auto; max-width: 46ch; font-size: 12px; color: var(--tinta-clara); opacity: .6; }
 .aviso-sello { position: fixed; left: 50%; bottom: 28px; z-index: 55; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 12px;
@@ -407,8 +421,8 @@ a.cartel { cursor: pointer; }
 .pantalla canvas.polvo-p { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
 .sala-v.espera.paso-titulo .bajo-pantalla h1 { opacity: .7; }
 @media (max-width: 760px) { .sala-v.espera .bajo-pantalla + .espera-info { margin-top: 40px; } }
-/* En celular el título va debajo de la pantalla: la ilustración baja para quedar centrada (su dibujo está al 38 % de la imagen) */
-@media (max-width: 760px) { .pantalla .arte-p:not(.completa) { top: 6.5cqw; } }
+/* En celular el título va debajo de la pantalla: la ilustración se agranda y su dibujo (al 38 % de la imagen) baja hacia el centro sin dejar franja vacía */
+@media (max-width: 760px) { .pantalla .arte-p:not(.completa) { width: 124cqw; left: -12cqw; top: 0; } }
 
 /* Taquilla de ensueño: boleto vertical y marquesina apagada que se enciende al entrar */
 .entrada main { width: min(420px, 92vw); }

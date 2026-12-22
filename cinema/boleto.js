@@ -1,7 +1,7 @@
 // La entrada: taquilla, sello del idioma y rasgado del talón (afinado en sitio/pruebas/boleto).
 import { sonido } from './sonido.js?v=23';
-import { TEXTOS } from './datos.js?v=24';
-import { svgReverso, iso } from './sellos.js?v=28';
+import { TEXTOS, ALBUM, hoy } from './datos.js?v=30';
+import { svgReverso, iso } from './sellos.js?v=31';
 
 const W = 300, H = 640, PY = 470;   // boleto vertical: el talón empieza en PY
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -80,7 +80,8 @@ export function montarEntrada(raiz, { numero, alEntrar }) {
     const T = TEXTOS[l];
     $('#tAdmision').textContent = T.admision; $('#tLema').textContent = T.lema; $('#tEntrada').textContent = T.entrada;
   };
-  $('.t1').textContent = TEXTOS.es.eligeIdioma; $('.t2').textContent = TEXTOS.en.eligeIdioma; ponerTextos('es');
+  const l0 = (navigator.language || 'es').startsWith('es') ? 'es' : 'en';
+  $('.t1').textContent = TEXTOS[l0].puerta; $('.t2').textContent = TEXTOS[l0].puertaIdioma; ponerTextos('es');
 
   // Borde roto (horizontal, a lo ancho): ondulación suave, fibras y una mordida en cada agujero de la perforación.
   let borde = [];
@@ -180,8 +181,11 @@ export function montarEntrada(raiz, { numero, alEntrar }) {
     dorso.innerHTML = svgReverso({ numero, fecha: iso(new Date()), sellos: {} }, lang, '-34 -34 368 714');
     svg.after(dorso); dorso.style.top = (svg.getBoundingClientRect().top - svg.parentElement.getBoundingClientRect().top) + 'px';
     svg.classList.add('girando');
+    const T = TEXTOS[lang], t1 = $('.t1'), t2 = $('.t2');
+    t1.textContent = T.dorsoTitulo; t2.textContent = iso(hoy()) >= ALBUM.fecha ? T.dorsoSubAlbum : T.dorsoSub;
+    [t1, t2].forEach(x => { x.classList.remove('aparece'); void x.offsetWidth; x.classList.add('aparece'); });
     setTimeout(() => { svg.style.visibility = 'hidden'; dorso.classList.add('vista'); }, 320);
-    setTimeout(abrirSala, 2100);
+    setTimeout(abrirSala, 3200);
   }
   // Se enciende la marquesina; luego tu boleto vuela a su ícono en la barra y se abre la sala.
   function abrirSala() {
@@ -212,7 +216,7 @@ export function montarEntrada(raiz, { numero, alEntrar }) {
     const s = $('#sello');
     animar(quieto() ? 1 : 220, t => { s.setAttribute('transform', `translate(196 392) rotate(-14) scale(${1 + (1 - t) * 0.6})`); s.setAttribute('opacity', t); }, () => {
       if (!quieto()) svg.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(2px)' }, { transform: 'translateY(0)' }], { duration: 160, easing: 'ease-out' });
-      const t1 = $('.t1'); t1.textContent = T.tuBoleto; t1.classList.add('aparece'); $('.t2').textContent = '';
+      const t1 = $('.t1'); t1.textContent = T.tuBoleto; t1.classList.add('aparece'); $('.t2').textContent = T.boletoPara;
       const pista = $('.pista-e'); pista.textContent = T.rasga; const sp = document.createElement('span'); sp.textContent = T.toca; pista.append(sp);
       pista.classList.remove('esconder'); pista.classList.add('aparece');
       listo = true; svg.classList.add('listo');

@@ -1,26 +1,30 @@
 // CINEMA — sellos del boleto: uno por función al escuchar su avance; el reverso del boleto y el aviso del sello.
-import { FUNCIONES, TEXTOS, hoy } from './datos.js?v=24';
+import { FUNCIONES, TEXTOS, ALBUM, hoy } from './datos.js?v=30';
 import { sonido } from './sonido.js?v=23';
 import { evento } from './metricas.js?v=1';
 
 const TXT = {
   es: { funciones: 'FUNCIONES', boton: 'Tu boleto', de: 'de', ayuda: 'Un sello por cada función: escucha su avance en la sala y sella tu boleto.',
     lugar: 'Tu boleto vive en este navegador: vuelve siempre desde aquí.', cerrar: 'Cerrar', sello: 'Sello',
-    sellar: 'Sellar mi boleto', escucha: 'Escucha el avance para ganar su sello', listo: 'Tu sello está listo',
+    sellar: 'Sellar mi boleto', escucha: 'Escucha el avance para ganar su sello', escuchaOro: 'Escucha 20 segundos: si lo sellas hoy, tu sello es dorado', listo: 'Tu sello está listo',
     sellado: 'Sellado', verBoleto: 'Ver mi boleto',
     compartir: 'Comparte esta función', compartirOro: 'y tu sello se vuelve dorado', copiado: 'Enlace copiado: tu sello ya es dorado',
     mensaje: t => `Escucha el avance de ${t} en CINEMA, el nuevo álbum de Derek Avila Patterson.`, voltear: 'Toca el boleto para voltearlo',
     completo: 'Boleto completo.',
     premio: 'Mándame una captura por mensaje del 27 al 31 de diciembre y recibe una sorpresa.',
+    reglas: 'Dorado si la sellas el día de su estreno. Con los 12 sellos, mándame una captura del 27 al 31 de diciembre y recibe una sorpresa.',
+    reglasAlbum: 'Con los 12 sellos, mándame una captura a más tardar el 31 de diciembre y recibe una sorpresa.',
     premioOro: 'Los 12 sellos dorados: mándame una captura por mensaje del 27 al 31 de diciembre y recibe un premio especial.' },
   en: { funciones: 'SCREENINGS', boton: 'Your ticket', de: 'of', ayuda: 'One stamp per screening: listen to its preview in the theater and stamp your ticket.',
     lugar: 'Your ticket lives in this browser: always come back from here.', cerrar: 'Close', sello: 'Stamp',
-    sellar: 'Stamp my ticket', escucha: 'Listen to the preview to earn its stamp', listo: 'Your stamp is ready',
+    sellar: 'Stamp my ticket', escucha: 'Listen to the preview to earn its stamp', escuchaOro: 'Listen for 20 seconds: stamp it today and it turns gold', listo: 'Your stamp is ready',
     sellado: 'Stamped', verBoleto: 'See my ticket',
     compartir: 'Share this screening', compartirOro: 'and your stamp turns gold', copiado: 'Link copied: your stamp is now gold',
     mensaje: t => `Listen to the preview of ${t} on CINEMA, the new album by Derek Avila Patterson.`, voltear: 'Tap the ticket to flip it',
     completo: 'Ticket complete.',
     premio: 'Send me a screenshot by DM between December 27 and 31 and get a surprise.',
+    reglas: 'Gold if you stamp it on its premiere day. With all 12 stamps, send me a screenshot between December 27 and 31 and get a surprise.',
+    reglasAlbum: 'With all 12 stamps, send me a screenshot by December 31 and get a surprise.',
     premioOro: 'All 12 gold stamps: send me a screenshot by DM between December 27 and 31 and get a special prize.' },
 };
 
@@ -41,6 +45,10 @@ export function cuenta() { return Object.keys(sellos()).filter(s => ORDEN.some(f
 
 export const tieneSello = f => !!sellos()[f.slug];
 export const doradoHoy = f => dorado(f, iso(hoy()));
+// Desde el día del álbum ya no hay estrenos: los sellos nuevos son negros y compartir no dora.
+const enAlbum = () => iso(hoy()) >= ALBUM.fecha;
+// Texto de reglas bajo el boleto incompleto: con dorado antes del álbum; después, solo el premio hasta su fin.
+const reglasDe = t => !enAlbum() ? t.reglas : iso(hoy()) <= ALBUM.finPremio ? t.reglasAlbum : '';
 export const dorada = (f, fecha) => dorado(f, fecha);
 
 // Pone el sello de la función si todavía no lo tiene. Devuelve true si es nuevo.
@@ -161,6 +169,7 @@ export function abrirBoleto(lang, estampa = null, nota = null) {
       <p class="voltear-pista">${t.voltear}</p>
       <p class="cuenta${recien ? ' oculto' : ''}">${completo ? t.completo : `${n} ${t.de} 12`}</p>
       <p class="ayuda italica${recien ? ' oculto' : ''}">${completo ? (perfecto ? t.premioOro : t.premio) : t.ayuda}</p>
+      ${completo || !reglasDe(t) ? '' : `<p class="reglas">${reglasDe(t)}</p>`}
       ${nota ? `<p class="nota">${esc(nota)}</p>` : ''}<p class="lugar">${t.lugar}</p>
     </div>`;
   const cerrar = () => { capa.classList.remove('vista'); setTimeout(() => capa.remove(), 300); removeEventListener('keydown', tecla); };
@@ -242,7 +251,7 @@ export function montarSellar(caja, f, audio, lang) {
       clases(caja, { sellado: true, listo: false, oro, estampando: false });
       caja.innerHTML = `<div class="marca">${marcaSvg(f.sala, 1, true)}</div>
         <div class="texto"><b>${t.sellado} · ${+d} · ${m}</b><button type="button" class="ver">${t.verBoleto}</button></div>
-        ${oro ? '' : `<button type="button" class="compartir"><b>${t.compartir}</b><small>${t.compartirOro}</small></button>`}`;
+        ${oro || enAlbum() ? '' : `<button type="button" class="compartir"><b>${t.compartir}</b><small>${t.compartirOro}</small></button>`}`;
       caja.querySelector('.ver').addEventListener('click', () => abrirBoleto(lang));
       caja.querySelector('.compartir')?.addEventListener('click', () => compartir(f, lang));
       return;
@@ -251,7 +260,7 @@ export function montarSellar(caja, f, audio, lang) {
     clases(caja, { sellado: false, listo, oro });
     caja.innerHTML = `<button type="button" class="boton-sellar" ${listo ? '' : 'disabled'}>
         <span class="marca">${marcaSvg(f.sala, p, false)}</span>
-        <span class="texto"><b>${t.sellar}</b><small>${listo ? t.listo : t.escucha}</small></span></button>`;
+        <span class="texto"><b>${t.sellar}</b><small>${listo ? t.listo : oro ? t.escuchaOro : t.escucha}</small></span></button>`;
     if (listo) caja.querySelector('button').addEventListener('click', () => estampar(caja, f, lang, pintar));
   };
   audio.addEventListener('timeupdate', () => {
