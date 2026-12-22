@@ -1,9 +1,9 @@
 // CINEMA — vistas (estrenos, cartelera completa, sala), entrada y efectos.
-import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, ALBUM, DESCRIPCIONES, estado, encendida, hoy } from './datos.js?v=30';
+import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, ALBUM, DESCRIPCIONES, estado, encendida, hoy } from './datos.js?v=31';
 import { sonido } from './sonido.js?v=23';
 import { vista as contarVista, evento } from './metricas.js?v=2';
-import { montarEntrada } from './boleto.js?v=31';
-import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello, iso } from './sellos.js?v=31';
+import { montarEntrada } from './boleto.js?v=32';
+import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello, iso } from './sellos.js?v=32';
 
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista'), pie = $('#pie'), barra = $('.barra');
@@ -265,9 +265,10 @@ function vistaSala(clave) {
   // Ya estrenada sin enlaces propios: las tiendas del álbum (o, mientras no estén, el perfil de Spotify).
   const delAlbum = !plataformas.length && v === 'estreno' && hoyISO() >= ALBUM.fecha;
   const tiendas = plataformas.length ? plataformas : delAlbum ? (Object.entries(ALBUM.enlaces).length ? Object.entries(ALBUM.enlaces) : [['Spotify', ARTISTA.spotify]]) : [];
+  const preguardado = f.preguardado || (!albumSalio() && ALBUM.preguardado);
   const escuchar = v === 'estreno' && tiendas.length
     ? `<p>${t.escuchala}</p><div class="plataformas">${tiendas.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>`
-    : f.preguardado ? `<p>${t.preguardala}</p><a class="preguardar" href="${f.preguardado}" target="_blank" rel="noopener">${t.preguardar}</a>` : '';
+    : preguardado ? `<p>${t.preguardala}</p><a class="preguardar" href="${preguardado}" target="_blank" rel="noopener">${t.preguardar}</a>` : '';
   vista.innerHTML = `<section class="sala-v">
     <div class="sueno"><img src="${img(f)}" alt=""></div>
     <div class="escenario" data-aparece>
