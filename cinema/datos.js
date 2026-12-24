@@ -30,7 +30,7 @@ export const ALBUM = { fecha: '2026-12-28', finPremio: '2026-12-31', enlaces: {}
   preguardado: 'https://distrokid.com/hyperfollow/derekavilapatterson/cinema' };
 
 export const FUNCIONES = [
-  { n: 1, sala: 'I', slug: 'the-hall', titulo: 'The Hall', fecha: '2026-12-28', enciende: '2026-12-24', proxima: true, sinopsis: { es: 'Una guerrera bajo el casco.', en: 'A warrior beneath the helmet.' } },
+  { n: 1, sala: 'I', slug: 'the-hall', titulo: 'The Hall', fecha: '2026-12-28', enciende: '2026-12-24', proxima: true, sinopsis: { es: 'Una guerrera bajo el casco.', en: 'A warrior beneath the helmet.' }, avance: 'avances/the-hall.mp3' },
   { n: 2, sala: 'II', slug: 'pearls', titulo: 'Pearls', fecha: '2026-12-28', enciende: '2026-12-19', asoma: true, duracion: 337, sinopsis: { es: 'Una perla negra donde no debería estar.', en: 'A black pearl where it shouldn\'t be.' }, avance: 'avances/pearls.mp3' },
   { n: 3, sala: 'III', slug: 'the-stone', titulo: 'The Stone', fecha: '2026-12-28', enciende: '2026-12-26', asoma: true, sinopsis: { es: 'Una piedra que cambia a quien la encuentra.', en: 'A stone that changes whoever finds it.' } },
   {
