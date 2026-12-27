@@ -54,7 +54,7 @@ export const FUNCIONES = [
   { n: 9, sala: 'IX', slug: 'wasteland', titulo: 'Wasteland', fecha: '2026-12-28', enciende: '2026-12-22', sinopsis: { es: 'Polvo y silencio.', en: 'Dust and silence.' }, avance: 'avances/wasteland.mp3' },
   { n: 10, sala: 'X', slug: 'automata', titulo: 'Automata', fecha: '2026-12-28', enciende: '2026-12-21', sinopsis: { es: 'Una máquina que parece pensar.', en: 'A machine that seems to think.' }, avance: 'avances/automata.mp3' },
   { n: 11, sala: 'XI', slug: 'shadow-figures', titulo: 'Shadow Figures', fecha: '2026-12-28', enciende: '2026-12-20', sinopsis: { es: 'Pasen y vean.', en: 'Step right up.' }, avance: 'avances/shadow-figures.mp3' },
-  { n: 12, sala: 'XII', slug: 'mirror-clock', titulo: 'Mirror Clock', fecha: '2026-12-28', enciende: '2026-12-27', duracion: 352, sinopsis: { es: 'Del otro lado del reloj.', en: 'On the other side of the clock.' } },
+  { n: 12, sala: 'XII', slug: 'mirror-clock', titulo: 'Mirror Clock', fecha: '2026-12-28', enciende: '2026-12-27', duracion: 352, sinopsis: { es: 'Del otro lado del reloj.', en: 'On the other side of the clock.' }, avance: 'avances/mirror-clock.mp3' },
 ];
 
 export const TEXTOS = {
