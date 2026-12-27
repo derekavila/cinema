@@ -2,8 +2,8 @@
 import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, ALBUM, DESCRIPCIONES, estado, encendida, hoy } from './datos.js?v=31';
 import { sonido } from './sonido.js?v=23';
 import { vista as contarVista, evento } from './metricas.js?v=2';
-import { montarEntrada } from './boleto.js?v=33';
-import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello, iso } from './sellos.js?v=33';
+import { montarEntrada } from './boleto.js?v=34';
+import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello, iso } from './sellos.js?v=34';
 
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista'), pie = $('#pie'), barra = $('.barra');
@@ -539,7 +539,9 @@ if (!boleto) {
   const e = $('#entrada'); e.classList.remove('oculto'); document.body.style.overflow = 'hidden'; barra.style.opacity = 0;
   const numero = String(Math.floor(1 + Math.random() * 9998)).padStart(4, '0');
   montarEntrada(e, { numero, alEntrar: l => {
-    lang = l; boleto = { lang: l, numero, fecha: iso(new Date()) };
+    // Si otra pestaña ya guardó un boleto, se conserva con sus sellos.
+    let previo = null; try { previo = JSON.parse(localStorage.getItem('cinema.boleto')); } catch (_) {}
+    lang = l; boleto = previo ? { ...previo, lang: l } : { lang: l, numero, fecha: iso(new Date()) };
     evento(`taquilla-${l}`, `Rasgó el boleto (${l})`);
     localStorage.setItem('cinema.boleto', JSON.stringify(boleto));
     // Las letras de la marquesina de la taquilla se convierten en el logo de la portada.

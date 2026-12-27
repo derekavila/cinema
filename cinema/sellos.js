@@ -8,7 +8,7 @@ const TXT = {
     lugar: 'Tu boleto vive en este navegador: vuelve siempre desde aquí.', cerrar: 'Cerrar', sello: 'Sello',
     sellar: 'Sellar mi boleto', escucha: 'Escucha el avance para ganar su sello', escuchaOro: 'Escucha 20 segundos: si lo sellas hoy, tu sello es dorado', listo: 'Tu sello está listo',
     sellado: 'Sellado', verBoleto: 'Ver mi boleto',
-    compartir: 'Comparte esta función', compartirOro: 'y tu sello se vuelve dorado', copiado: 'Enlace copiado: tu sello ya es dorado',
+    compartir: 'Comparte esta función', compartirOro: 'y tu sello se vuelve dorado', comparte: f => `Comparte ${f}`, tocaNegro: 'Toca un sello negro para volverlo dorado', copiado: 'Enlace copiado: tu sello ya es dorado',
     mensaje: t => `Escucha el avance de ${t} en CINEMA, el nuevo álbum de Derek Avila Patterson.`, voltear: 'Toca el boleto para voltearlo',
     completo: 'Boleto completo.',
     premio: 'Mándame una captura por mensaje del 27 al 31 de diciembre y recibe una sorpresa.',
@@ -19,7 +19,7 @@ const TXT = {
     lugar: 'Your ticket lives in this browser: always come back from here.', cerrar: 'Close', sello: 'Stamp',
     sellar: 'Stamp my ticket', escucha: 'Listen to the preview to earn its stamp', escuchaOro: 'Listen for 20 seconds: stamp it today and it turns gold', listo: 'Your stamp is ready',
     sellado: 'Stamped', verBoleto: 'See my ticket',
-    compartir: 'Share this screening', compartirOro: 'and your stamp turns gold', copiado: 'Link copied: your stamp is now gold',
+    compartir: 'Share this screening', compartirOro: 'and your stamp turns gold', comparte: f => `Share ${f}`, tocaNegro: 'Tap a black stamp to turn it gold', copiado: 'Link copied: your stamp is now gold',
     mensaje: t => `Listen to the preview of ${t} on CINEMA, the new album by Derek Avila Patterson.`, voltear: 'Tap the ticket to flip it',
     completo: 'Ticket complete.',
     premio: 'Send me a screenshot by DM between December 27 and 31 and get a surprise.',
@@ -163,26 +163,53 @@ export function abrirBoleto(lang, estampa = null, nota = null) {
   const s = b.sellos || {}, n = ORDEN.filter(f => s[f.slug]).length;
   const completo = n === 12, perfecto = completo && ORDEN.every(f => oroDe(f, b));
   const recien = completo && !!estampa;
+  // Sellos negros que todavía se pueden dorar al compartir.
+  const negros = compartirDora() ? ORDEN.filter(f => s[f.slug] && !oroDe(f, b)) : [];
   const capa = document.createElement('div'); capa.className = 'boleto-capa';
   capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', t.boton);
   capa.innerHTML = `<div class="boleto-ventana">
       <button class="cerrar" type="button" aria-label="${t.cerrar}">×</button>
       <button type="button" class="volteo" aria-label="${t.voltear}"><span class="cara dorso">${svgReverso(b, lang)}</span><span class="cara frente">${svgFrente(b, lang)}</span></button>
-      <p class="voltear-pista">${t.voltear}</p>
+      ${negros.length ? '<div class="dorar"></div>' : `<p class="voltear-pista">${t.voltear}</p>`}
       <p class="cuenta${recien ? ' oculto' : ''}">${completo ? t.completo : `${n} ${t.de} 12`}</p>
-      <p class="ayuda italica${recien ? ' oculto' : ''}">${completo ? (perfecto ? t.premioOro : t.premio) : t.ayuda}</p>
+      ${negros.length && !completo ? '' : `<p class="ayuda italica${recien ? ' oculto' : ''}">${completo ? (perfecto ? t.premioOro : t.premio) : t.ayuda}</p>`}
       ${completo || !reglasDe(t) ? '' : `<p class="reglas">${reglasDe(t)}</p>`}
       ${nota ? `<p class="nota">${esc(nota)}</p>` : ''}<p class="lugar">${t.lugar}</p>
     </div>`;
   const cerrar = () => { capa.classList.remove('vista'); setTimeout(() => capa.remove(), 300); removeEventListener('keydown', tecla); };
   const tecla = e => { if (e.key === 'Escape') cerrar(); };
   capa.addEventListener('click', e => { if (e.target === capa || e.target.closest('.cerrar')) cerrar(); });
-  capa.querySelector('.volteo').addEventListener('click', e => e.currentTarget.classList.toggle('volteado'));
+  const elegir = negros.length ? montarDorar(capa, negros, lang) : null;
+  capa.querySelector('.volteo').addEventListener('click', e => {
+    const g = e.target.closest('.sello-f.negro');
+    if (g && elegir) { elegir(g.dataset.f); return; }
+    e.currentTarget.classList.toggle('volteado');
+  });
+  if (elegir && negros.includes(estampa)) elegir(estampa.slug);
   addEventListener('keydown', tecla);
+  // Si ya había un boleto abierto (al dorar desde él), el nuevo toma su lugar sin fundido.
+  const previo = document.querySelector('.boleto-capa');
   document.body.appendChild(capa);
-  requestAnimationFrame(() => capa.classList.add('vista'));
+  if (previo) { capa.classList.add('vista'); document.querySelectorAll('.boleto-capa').forEach(c => { if (c !== capa) c.remove(); }); }
+  else requestAnimationFrame(() => capa.classList.add('vista'));
   capa.querySelector('.cerrar').focus();
   if (estampa) estamparEnBoleto(capa, estampa, recien);
+}
+
+// Los sellos negros del boleto se pueden tocar: el elegido muestra su botón de compartir. Devuelve la función que elige uno.
+function montarDorar(capa, negros, lang) {
+  const t = TXT[lang] || TXT.es, caja = capa.querySelector('.dorar');
+  negros.forEach(f => {
+    const g = capa.querySelector(`.sello-f[data-f="${f.slug}"]`), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    g.classList.add('negro'); c.setAttribute('r', 32); c.setAttribute('class', 'toque'); g.firstElementChild.appendChild(c);
+  });
+  caja.innerHTML = `<p class="toca-negro">${t.tocaNegro}</p>`;
+  return slug => {
+    const f = negros.find(x => x.slug === slug); if (!f) return;
+    capa.querySelectorAll('.sello-f.negro').forEach(g => g.classList.toggle('elegido', g.dataset.f === slug));
+    caja.innerHTML = `<button type="button" class="compartir"><b>${esc(t.comparte(f.titulo))}</b><small>${t.compartirOro}</small></button>`;
+    caja.querySelector('.compartir').addEventListener('click', () => compartir(f, lang));
+  };
 }
 
 // El sello de la función cae sobre su lugar del boleto ya abierto, como el del idioma en la taquilla.
