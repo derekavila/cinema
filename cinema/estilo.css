@@ -481,9 +481,9 @@ a.cartel { cursor: pointer; }
 .boleto-ventana .dorar { display: grid; place-items: center; min-height: 62px; margin: 10px 0 0; }
 .boleto-ventana .dorar .compartir { width: min(320px, 100%); margin: 0; border-color: var(--oro-luz); animation: aparece-dorar .35s ease-out; }
 .boleto-ventana .toca-negro { margin: 0; font-size: 14px; color: var(--oro-luz); }
-.sello-f.negro { cursor: pointer; }
-.sello-f .toque { fill: transparent; stroke: #A67A2E; stroke-width: 2.2; opacity: 0; animation: late-negro 2.2s ease-in-out infinite; }
-.sello-f.elegido .toque { opacity: 1; animation: none; }
-@keyframes late-negro { 50% { opacity: .85; } }
+.sello-f.negro { cursor: pointer; animation: late-negro 2.2s ease-in-out infinite; }
+.sello-f.elegido { animation: none; }
+.sello-f .toque { fill: transparent; stroke: none; }
+@keyframes late-negro { 50% { transform: scale(1.07); } }
 @keyframes aparece-dorar { from { opacity: 0; transform: translateY(6px); } }
-@media (prefers-reduced-motion: reduce) { .sello-f .toque { animation: none; opacity: .7; } .boleto-ventana .dorar .compartir { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sello-f.negro { animation: none; } .boleto-ventana .dorar .compartir { animation: none; } }
