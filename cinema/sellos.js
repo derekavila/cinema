@@ -45,8 +45,10 @@ export function cuenta() { return Object.keys(sellos()).filter(s => ORDEN.some(f
 
 export const tieneSello = f => !!sellos()[f.slug];
 export const doradoHoy = f => dorado(f, iso(hoy()));
-// Desde el día del álbum ya no hay estrenos: los sellos nuevos son negros y compartir no dora.
+// Desde el día del álbum ya no hay estrenos: los sellos nuevos son negros.
 const enAlbum = () => iso(hoy()) >= ALBUM.fecha;
+// Compartir dora el sello hasta el último día del premio.
+const compartirDora = () => iso(hoy()) <= ALBUM.finPremio;
 // Texto de reglas bajo el boleto incompleto: con dorado antes del álbum; después, solo el premio hasta su fin.
 const reglasDe = t => !enAlbum() ? t.reglas : iso(hoy()) <= ALBUM.finPremio ? t.reglasAlbum : '';
 export const dorada = (f, fecha) => dorado(f, fecha);
@@ -251,7 +253,7 @@ export function montarSellar(caja, f, audio, lang) {
       clases(caja, { sellado: true, listo: false, oro, estampando: false });
       caja.innerHTML = `<div class="marca">${marcaSvg(f.sala, 1, true)}</div>
         <div class="texto"><b>${t.sellado} · ${+d} · ${m}</b><button type="button" class="ver">${t.verBoleto}</button></div>
-        ${oro || enAlbum() ? '' : `<button type="button" class="compartir"><b>${t.compartir}</b><small>${t.compartirOro}</small></button>`}`;
+        ${oro || !compartirDora() ? '' : `<button type="button" class="compartir"><b>${t.compartir}</b><small>${t.compartirOro}</small></button>`}`;
       caja.querySelector('.ver').addEventListener('click', () => abrirBoleto(lang));
       caja.querySelector('.compartir')?.addEventListener('click', () => compartir(f, lang));
       return;
