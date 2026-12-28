@@ -1,9 +1,9 @@
 // CINEMA — vistas (estrenos, cartelera completa, sala), entrada y efectos.
-import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, ALBUM, DESCRIPCIONES, estado, encendida, hoy } from './datos.js?v=32';
+import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, ALBUM, DESCRIPCIONES, estado, encendida, hoy } from './datos.js?v=33';
 import { sonido } from './sonido.js?v=23';
 import { vista as contarVista, evento } from './metricas.js?v=2';
-import { montarEntrada } from './boleto.js?v=37';
-import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello, iso } from './sellos.js?v=37';
+import { montarEntrada } from './boleto.js?v=38';
+import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello, iso } from './sellos.js?v=38';
 
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista'), pie = $('#pie'), barra = $('.barra');
@@ -288,7 +288,7 @@ function vistaSala(clave) {
     <svg class="divisor" viewBox="0 0 480 16" aria-hidden="true"><path d="M0 8H226M254 8H480" stroke="#B89A6A" stroke-opacity=".6"/><path d="M240 1L247 8L240 15L233 8Z" fill="#B89A6A"/></svg>
     <div class="ficha" data-aparece>
       <div><span class="etiqueta">${t.funcion}</span><p>${t.sala.charAt(0) + t.sala.slice(1).toLowerCase()} ${f.sala}<br>${fechaLarga(f.fecha)}${f.duracion ? '<br>' + minSeg(f.duracion) : ''}</p></div>
-      <div><span class="etiqueta">${t.creditos}</span><p>${t.creditosTxt.join('<br>')}</p></div>
+      <div><span class="etiqueta">${t.creditos}</span><p>${[...t.creditosTxt.slice(0, 2), ...(f.invitados ? [t.participacion, f.invitados] : []), ...t.creditosTxt.slice(2)].join('<br>')}</p></div>
     </div>
     <nav class="nav-salas">${navLado(ant, 'izq')}${navLado(sig, 'der')}</nav>
   </section>`;
