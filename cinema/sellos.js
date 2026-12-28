@@ -310,7 +310,7 @@ function estampar(caja, f, lang, pintar) {
 }
 // Compartir la sala de una función con sello normal: al elegir a dónde (o al copiar el enlace), el sello se vuelve dorado.
 async function compartir(f, lang) {
-  const t = TXT[lang] || TXT.es, url = `${location.origin}${location.pathname}#/sala/${f.slug}`;
+  const t = TXT[lang] || TXT.es, url = new URL(`sala/${f.slug}/`, location.origin + location.pathname).href;
   let copiado = false;
   if (navigator.share) {
     try { await navigator.share({ title: `CINEMA · ${f.titulo}`, text: t.mensaje(f.titulo), url }); }
