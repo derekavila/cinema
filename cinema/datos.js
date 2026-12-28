@@ -26,13 +26,21 @@ export const ARTISTA = {
 // El álbum completo: desde `fecha`, la portada invita a escucharlo. `enlaces` se llenan cuando las tiendas lo publiquen.
 // `finPremio`: último día para mandar la captura del boleto completo. `preguardado`: el pre-save del álbum, que cada
 // sala sin pre-save propio muestra hasta `fecha`.
-export const ALBUM = { fecha: '2026-12-28', finPremio: '2026-12-31', enlaces: {},
+export const ALBUM = { fecha: '2026-12-28', finPremio: '2026-12-31', enlaces: {
+    Spotify: 'https://open.spotify.com/album/6fckTaxCfYbAcs0kg1mzgt',
+    'Apple Music': 'https://music.apple.com/album/cinema/6850791615',
+    'YouTube Music': 'https://music.youtube.com/playlist?list=OLAK5uy_k3UopmNQQ4ujQmxDJGw0Wg2ZAZX4Y1yp4',
+    Deezer: 'https://www.deezer.com/album/1175772431',
+  },
   preguardado: 'https://distrokid.com/hyperfollow/derekavilapatterson/cinema' };
 
 export const FUNCIONES = [
-  { n: 1, sala: 'I', slug: 'the-hall', titulo: 'The Hall', fecha: '2026-12-28', enciende: '2026-12-24', proxima: true, sinopsis: { es: 'Una guerrera bajo el casco.', en: 'A warrior beneath the helmet.' }, avance: 'avances/the-hall.mp3' },
-  { n: 2, sala: 'II', slug: 'pearls', titulo: 'Pearls', fecha: '2026-12-28', enciende: '2026-12-19', asoma: true, duracion: 337, sinopsis: { es: 'Una perla negra donde no debería estar.', en: 'A black pearl where it shouldn\'t be.' }, avance: 'avances/pearls.mp3' },
-  { n: 3, sala: 'III', slug: 'the-stone', titulo: 'The Stone', fecha: '2026-12-28', enciende: '2026-12-26', asoma: true, sinopsis: { es: 'Una piedra que cambia a quien la encuentra.', en: 'A stone that changes whoever finds it.' }, avance: 'avances/the-stone.mp3' },
+  { n: 1, sala: 'I', slug: 'the-hall', titulo: 'The Hall', fecha: '2026-12-28', enciende: '2026-12-24', proxima: true, sinopsis: { es: 'Una guerrera bajo el casco.', en: 'A warrior beneath the helmet.' }, avance: 'avances/the-hall.mp3',
+    enlaces: { Spotify: 'https://open.spotify.com/track/0QVi6Qa4vjdwXPgNPrDNKZ', 'Apple Music': 'https://music.apple.com/album/the-hall/6850791615?i=6850791616', 'YouTube Music': 'https://music.youtube.com/watch?v=mpLkHQWyl3c', Deezer: 'https://www.deezer.com/track/4494915021' } },
+  { n: 2, sala: 'II', slug: 'pearls', titulo: 'Pearls', fecha: '2026-12-28', enciende: '2026-12-19', asoma: true, duracion: 337, sinopsis: { es: 'Una perla negra donde no debería estar.', en: 'A black pearl where it shouldn\'t be.' }, avance: 'avances/pearls.mp3',
+    enlaces: { Spotify: 'https://open.spotify.com/track/2dnb8ylvHKwx4f0ABRACH5', 'Apple Music': 'https://music.apple.com/album/pearls/6850791615?i=6850791617', 'YouTube Music': 'https://music.youtube.com/watch?v=Hh0bmHB9O1c', Deezer: 'https://www.deezer.com/track/4494915041' } },
+  { n: 3, sala: 'III', slug: 'the-stone', titulo: 'The Stone', fecha: '2026-12-28', enciende: '2026-12-26', asoma: true, sinopsis: { es: 'Una piedra que cambia a quien la encuentra.', en: 'A stone that changes whoever finds it.' }, avance: 'avances/the-stone.mp3',
+    enlaces: { Spotify: 'https://open.spotify.com/track/5how0MzIrJyJTdamkrnbzw', 'Apple Music': 'https://music.apple.com/album/the-stone/6850791615?i=6850791618', 'YouTube Music': 'https://music.youtube.com/watch?v=KQdZ-j_Uo4E', Deezer: 'https://www.deezer.com/track/4494915051' } },
   {
     n: 4, sala: 'IV', slug: 'sherpa', titulo: 'Sherpa',
     fecha: '2026-12-14', enciende: '2026-12-14', doradoHasta: '2026-12-16', duracion: 375,
@@ -47,14 +55,22 @@ export const FUNCIONES = [
       Deezer: 'https://www.deezer.com/album/1163700142',
     },
   },
-  { n: 5, sala: 'V', slug: 'the-maker', titulo: 'The Maker', fecha: '2026-12-28', enciende: '2026-12-17', proxima: true, duracion: 170, avance: 'avances/the-maker.mp3', sinopsis: { es: 'Un taller siempre iluminado.', en: 'A workshop where the light never goes out.' } },
-  { n: 6, sala: 'VI', slug: 'late-harvest', titulo: 'Late Harvest', fecha: '2026-12-28', enciende: '2026-12-18', asoma: true, duracion: 331, sinopsis: { es: 'Una aldea, una noche, un silencio.', en: 'One village, one night, one silence.' }, avance: 'avances/late-harvest.mp3' },
-  { n: 7, sala: 'VII', slug: 'barricades', titulo: 'Barricades', fecha: '2026-12-28', enciende: '2026-12-23', sinopsis: { es: 'Detonaciones que se acercan.', en: 'Blasts drawing closer.' }, avance: 'avances/barricades.mp3' },
-  { n: 8, sala: 'VIII', slug: 'journey-through-the-seas', titulo: 'Journey Through The Seas', fecha: '2026-12-28', enciende: '2026-12-25', sinopsis: { es: 'Sin mapa, con las estrellas.', en: 'No map, only the stars.' }, avance: 'avances/journey-through-the-seas.mp3' },
-  { n: 9, sala: 'IX', slug: 'wasteland', titulo: 'Wasteland', fecha: '2026-12-28', enciende: '2026-12-22', sinopsis: { es: 'Polvo y silencio.', en: 'Dust and silence.' }, avance: 'avances/wasteland.mp3' },
-  { n: 10, sala: 'X', slug: 'automata', titulo: 'Automata', fecha: '2026-12-28', enciende: '2026-12-21', sinopsis: { es: 'Una máquina que parece pensar.', en: 'A machine that seems to think.' }, avance: 'avances/automata.mp3' },
-  { n: 11, sala: 'XI', slug: 'shadow-figures', titulo: 'Shadow Figures', fecha: '2026-12-28', enciende: '2026-12-20', sinopsis: { es: 'Pasen y vean.', en: 'Step right up.' }, avance: 'avances/shadow-figures.mp3' },
-  { n: 12, sala: 'XII', slug: 'mirror-clock', titulo: 'Mirror Clock', fecha: '2026-12-28', enciende: '2026-12-27', duracion: 352, sinopsis: { es: 'Del otro lado del reloj.', en: 'On the other side of the clock.' }, avance: 'avances/mirror-clock.mp3' },
+  { n: 5, sala: 'V', slug: 'the-maker', titulo: 'The Maker', fecha: '2026-12-28', enciende: '2026-12-17', proxima: true, duracion: 170, avance: 'avances/the-maker.mp3', sinopsis: { es: 'Un taller siempre iluminado.', en: 'A workshop where the light never goes out.' },
+    enlaces: { Spotify: 'https://open.spotify.com/track/7fbyn10r39aAPy0cmCPhEn', 'Apple Music': 'https://music.apple.com/album/the-maker/6850791615?i=6850791620', 'YouTube Music': 'https://music.youtube.com/watch?v=_UZwsobN5tA', Deezer: 'https://www.deezer.com/track/4494915081' } },
+  { n: 6, sala: 'VI', slug: 'late-harvest', titulo: 'Late Harvest', fecha: '2026-12-28', enciende: '2026-12-18', asoma: true, duracion: 331, sinopsis: { es: 'Una aldea, una noche, un silencio.', en: 'One village, one night, one silence.' }, avance: 'avances/late-harvest.mp3',
+    enlaces: { Spotify: 'https://open.spotify.com/track/5ErjgMGBpRF7mV6AHZRP8o', 'Apple Music': 'https://music.apple.com/album/late-harvest/6850791615?i=6850791622', 'YouTube Music': 'https://music.youtube.com/watch?v=Z8hOyT7Iks0', Deezer: 'https://www.deezer.com/track/4494915091' } },
+  { n: 7, sala: 'VII', slug: 'barricades', titulo: 'Barricades', fecha: '2026-12-28', enciende: '2026-12-23', sinopsis: { es: 'Detonaciones que se acercan.', en: 'Blasts drawing closer.' }, avance: 'avances/barricades.mp3',
+    enlaces: { Spotify: 'https://open.spotify.com/track/3ALILuuFttaqkGmJxC0egi', 'Apple Music': 'https://music.apple.com/album/barricades/6850791615?i=6850791623', 'YouTube Music': 'https://music.youtube.com/watch?v=coyQjAgRaCk', Deezer: 'https://www.deezer.com/track/4494915121' } },
+  { n: 8, sala: 'VIII', slug: 'journey-through-the-seas', titulo: 'Journey Through The Seas', fecha: '2026-12-28', enciende: '2026-12-25', sinopsis: { es: 'Sin mapa, con las estrellas.', en: 'No map, only the stars.' }, avance: 'avances/journey-through-the-seas.mp3',
+    enlaces: { Spotify: 'https://open.spotify.com/track/6imaBno7y9Q39VrR3d7mGt', 'Apple Music': 'https://music.apple.com/album/journey-through-the-seas/6850791615?i=6850791624', 'YouTube Music': 'https://music.youtube.com/watch?v=Cukh7lJFM6U', Deezer: 'https://www.deezer.com/track/4494915141' } },
+  { n: 9, sala: 'IX', slug: 'wasteland', titulo: 'Wasteland', fecha: '2026-12-28', enciende: '2026-12-22', sinopsis: { es: 'Polvo y silencio.', en: 'Dust and silence.' }, avance: 'avances/wasteland.mp3',
+    enlaces: { Spotify: 'https://open.spotify.com/track/2ymQiKzLlfQ9WhRFPYSuRr', 'Apple Music': 'https://music.apple.com/album/wasteland/6850791615?i=6850791850', 'YouTube Music': 'https://music.youtube.com/watch?v=1DcJzIdsias', Deezer: 'https://www.deezer.com/track/4494915171' } },
+  { n: 10, sala: 'X', slug: 'automata', titulo: 'Automata', fecha: '2026-12-28', enciende: '2026-12-21', sinopsis: { es: 'Una máquina que parece pensar.', en: 'A machine that seems to think.' }, avance: 'avances/automata.mp3',
+    enlaces: { Spotify: 'https://open.spotify.com/track/0FJxINCPmMBC8i7EXU6PeQ', 'Apple Music': 'https://music.apple.com/album/automata/6850791615?i=6850791851', 'YouTube Music': 'https://music.youtube.com/watch?v=C5j-F6bQn8s', Deezer: 'https://www.deezer.com/track/4494915181' } },
+  { n: 11, sala: 'XI', slug: 'shadow-figures', titulo: 'Shadow Figures', fecha: '2026-12-28', enciende: '2026-12-20', sinopsis: { es: 'Pasen y vean.', en: 'Step right up.' }, avance: 'avances/shadow-figures.mp3',
+    enlaces: { Spotify: 'https://open.spotify.com/track/4LN6mZ9z07xTqr36u0OHQi', 'Apple Music': 'https://music.apple.com/album/shadow-figures/6850791615?i=6850791852', 'YouTube Music': 'https://music.youtube.com/watch?v=bKdLC2VteHY', Deezer: 'https://www.deezer.com/track/4494915211' } },
+  { n: 12, sala: 'XII', slug: 'mirror-clock', titulo: 'Mirror Clock', fecha: '2026-12-28', enciende: '2026-12-27', duracion: 352, sinopsis: { es: 'Del otro lado del reloj.', en: 'On the other side of the clock.' }, avance: 'avances/mirror-clock.mp3',
+    enlaces: { Spotify: 'https://open.spotify.com/track/4Gir1xKEKFyxz1LkcDNSrc', 'Apple Music': 'https://music.apple.com/album/mirror-clock/6850791615?i=6850791853', 'YouTube Music': 'https://music.youtube.com/watch?v=-mDZSkkSxgQ', Deezer: 'https://www.deezer.com/track/4494915231' } },
 ];
 
 export const TEXTOS = {
