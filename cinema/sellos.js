@@ -1,5 +1,5 @@
 // CINEMA — sellos del boleto: uno por función al escuchar su avance; el reverso del boleto y el aviso del sello.
-import { FUNCIONES, TEXTOS, ALBUM, hoy } from './datos.js?v=33';
+import { FUNCIONES, TEXTOS, ALBUM, hoy } from './datos.js?v=34';
 import { sonido } from './sonido.js?v=23';
 import { evento } from './metricas.js?v=1';
 
