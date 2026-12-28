@@ -1,9 +1,9 @@
 // CINEMA — vistas (estrenos, cartelera completa, sala), entrada y efectos.
-import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, ALBUM, DESCRIPCIONES, estado, encendida, hoy } from './datos.js?v=34';
+import { FUNCIONES, TEXTOS, ARTISTA, ANUNCIO, ALBUM, DESCRIPCIONES, estado, encendida, hoy } from './datos.js?v=35';
 import { sonido } from './sonido.js?v=23';
 import { vista as contarVista, evento } from './metricas.js?v=2';
-import { montarEntrada } from './boleto.js?v=39';
-import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello, iso } from './sellos.js?v=39';
+import { montarEntrada } from './boleto.js?v=40';
+import { abrirBoleto, cuenta, textoBoton, montarSellar, marcaCartel, tieneSello, iso } from './sellos.js?v=40';
 
 const $ = (s, r = document) => r.querySelector(s);
 const vista = $('#vista'), pie = $('#pie'), barra = $('.barra');
@@ -120,6 +120,23 @@ function cartelEscalon(f, paso, t) {
 }
 
 // ---------- Marquesina ----------
+// Logotipos de las tiendas (Simple Icons y Dashboard Icons), en el color del texto.
+const LOGOS = {
+  Spotify: '<path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>',
+  'Apple Music': '<path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z"/>',
+  'YouTube Music': '<path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z"/>',
+  Deezer: '<g transform="scale(.0866) translate(-13.9 36)"><path d="M21.9 115.7c4.4 0 8-14.5 8-32.4s-3.6-32.4-8-32.4-8 14.5-8 32.4 3.6 32.4 8 32.4"/><path d="M256.8 18c-4.2 0-7.9 9.3-10.5 24.2C242.1 16.7 235.4 0 227.8 0c-9 0-16.9 23.5-20.6 57.7C203.5 32.9 198 17 191.9 17c-8.6 0-16 31.2-18.7 74.7-5.1-22.3-12.5-36.3-20.7-36.3s-15.6 14-20.7 36.3C129 48.2 121.7 17 113 17c-6.2 0-11.7 15.9-15.3 40.8C94 23.5 86.2 0 77.1 0c-7.6 0-14.4 16.7-18.5 42.3C56 27.4 52.3 18 48.1 18 40.3 18 34 50.5 34 90.5s6.3 72.4 14.1 72.4c3.2 0 6.2-5.5 8.5-14.7 3.7 33.8 11.5 57 20.5 57 7 0 13.2-13.9 17.4-35.9 2.9 41.8 10.1 71.5 18.5 71.5 5.3 0 10.1-11.8 13.7-30.9 4.3 39.5 14.2 67.2 25.8 67.2s21.5-27.7 25.8-67.2c3.6 19.1 8.4 30.9 13.7 30.9 8.4 0 15.6-29.7 18.5-71.5 4.2 22 10.4 35.9 17.4 35.9 9 0 16.8-23.2 20.5-57 2.4 9.2 5.3 14.7 8.5 14.7 7.8 0 14.1-32.4 14.1-72.4-.2-40-6.5-72.5-14.2-72.5"/><path d="M283 115.7c4.4 0 8-14.5 8-32.4s-3.6-32.4-8-32.4-8 14.5-8 32.4 3.6 32.4 8 32.4"/></g>',
+};
+const logoTienda = n => LOGOS[n] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${LOGOS[n]}</svg>` : '';
+// Desde el día del álbum: la portada, sus tiendas y, para quien no tiene boleto, la entrada a las salas.
+function portadaAlbum() {
+  return `<header class="marquesina album">
+    <div class="textura"></div><div class="sepia"></div><canvas aria-hidden="true"></canvas><div class="fundido"></div>
+    <h1 data-aparece><img class="portada" src="img/portada.webp" width="1000" height="1000" alt="CINEMA, Derek Avila Patterson"></h1>
+    ${llamadaPortada()}
+    ${boleto ? '' : `<button class="entrar-p" type="button" data-aparece style="--i:5">${T().entrarSalas}</button>`}
+  </header>`;
+}
 function marquesina(encender) {
   return `<header class="marquesina${encender && !quieto() ? ' encender' : ''}">
     <div class="textura"></div><div class="sepia"></div>
@@ -141,7 +158,7 @@ function llamadaPortada() {
     const tiendas = Object.entries(ALBUM.enlaces);
     const lista = tiendas.length ? tiendas : [['Spotify', ARTISTA.spotify]];
     return `<div class="llamada-p" data-aparece style="--i:4"><p class="aviso-p">${t.albumCompleto}</p>
-      <div class="tiendas-p">${lista.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</div></div>`;
+      <div class="tiendas-p">${lista.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${logoTienda(n)}<span>${esc(n)}</span></a>`).join('')}</div></div>`;
   }
   const luz = encendidas().filter(conSala), f = luz[luz.length - 1];
   if (!f) return `<div class="llamada-p" data-aparece style="--i:4"><p class="aviso-p">${t.albumFecha}</p></div>`;
@@ -219,7 +236,7 @@ function vistaEstrenos(encender) {
     ? [{ f: luz[luz.length - 2] }, { f: dia, principal: true }, prox[0] && { f: prox[0] }]
     : [prox[0] && { f: prox[0] }, dia && { f: dia, principal: true }, prox[1] && { f: prox[1] }]).filter(Boolean);
   barraPara({ volver: null, centro: '' });
-  vista.innerHTML = marquesina(encender) + `
+  vista.innerHTML = (albumSalio() ? portadaAlbum() : marquesina(encender)) + `
     <section class="estrenos">
       <span class="etiqueta" data-aparece>${albumSalio() ? t.enCartelera : t.estrenos}</span>
       <div class="fila">${fila.map((x, i) => x.principal
@@ -228,6 +245,7 @@ function vistaEstrenos(encender) {
       <a class="ver-mas" href="#/cartelera" data-aparece>${t.verCartelera}</a>
     </section>`;
   polvo($('.marquesina canvas'));
+  $('.entrar-p')?.addEventListener('click', () => taquilla());
 }
 
 function vistaCartelera() {
@@ -486,14 +504,14 @@ barra.querySelectorAll('.idioma button').forEach(b => b.addEventListener('click'
 $('.mi-boleto', barra).addEventListener('click', () => abrirBoleto(lang));
 document.addEventListener('cinema:sello', pintarBoleto);
 $('.sonido', barra).addEventListener('click', () => { sonido.iniciar(); sonido.activar(!sonido.activo); pintarSonido(); });
-addEventListener('hashchange', pintar);
+addEventListener('hashchange', () => { if (boleto || soloPortada()) { cerrarTaquilla(); pintar(); } else taquilla(); });
 const contar = () => { const s = salaActual(); contarVista(s ? `sala/${s}` : undefined); };
 addEventListener('hashchange', contar);
 contar();
 // Salidas a tiendas y redes: un evento por enlace externo.
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="http"]'); if (!a) return;
-  const donde = salaActual() || 'pie';
+  const donde = salaActual() || (a.closest('.tiendas-p') ? 'portada' : 'pie');
   const nombre = a.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'enlace';
   evento(`salida-${donde}-${nombre}`, `${a.textContent.trim()} (${donde})`);
 });
@@ -535,8 +553,15 @@ function vueloLogo(entrada, rM) {
 
 // ---------- Inicio ----------
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-if (!boleto) {
-  const e = $('#entrada'); e.classList.remove('oculto'); document.body.style.overflow = 'hidden'; barra.style.opacity = 0;
+// Sin boleto, la portada del álbum se ve sin pasar por la taquilla; las salas y la cartelera sí la piden.
+function soloPortada() { return albumSalio() && !location.hash.replace(/^#\/?/, ''); }
+function cerrarTaquilla() {
+  const e = $('#entrada'); if (!e || !e.firstChild || e.classList.contains('fuera')) return;
+  e.innerHTML = ''; e.classList.add('oculto'); document.body.style.overflow = ''; barra.style.opacity = 1;
+}
+function taquilla() {
+  const e = $('#entrada'); if (!e || e.firstChild) return;
+  e.classList.remove('oculto'); document.body.style.overflow = 'hidden'; barra.style.opacity = 0;
   const numero = String(Math.floor(1 + Math.random() * 9998)).padStart(4, '0');
   montarEntrada(e, { numero, alEntrar: l => {
     // Si otra pestaña ya guardó un boleto, se conserva con sus sellos.
@@ -553,4 +578,5 @@ if (!boleto) {
     setTimeout(() => sonido.ambiente(0.06, 3, 2, 5), 1500);
     setTimeout(() => e.remove(), 1300);
   } });
-} else pintar();
+}
+if (boleto || soloPortada()) pintar(); else taquilla();
